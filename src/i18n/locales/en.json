@@ -1,0 +1,198 @@
+{
+  "app": {
+    "name": "Kopis",
+    "subtitle": "Desktop Productivity Hub",
+    "offlineBadge": "Offline"
+  },
+  "nav": {
+    "home": "Overview",
+    "clipboard": "Clipboard",
+    "notes": "Notes & Calendar",
+    "tools": "Tools",
+    "settings": "Settings",
+    "tearOffHint": "Drag out to detach as floating window",
+    "detachBtn": "Detach as Floating Window",
+    "releasingToFloat": "Release to open floating widget"
+  },
+  "floating": {
+    "alwaysOnTop": "Always on Top",
+    "dockToDrawer": "Return to Drawer",
+    "close": "Close Window"
+  },
+  "home": {
+    "mascot": {
+      "greeting": "Desktop Companion",
+      "toggleSleepHint": "Click to toggle nap / active mode",
+      "states": {
+        "idle": "Ready & relaxing",
+        "hover": "Happy to see you!",
+        "notification": "You have a reminder!",
+        "working": "Working on task / conversion...",
+        "sleep": "Shh... taking a cozy nap",
+        "success": "Yay! Task completed successfully!"
+      }
+    },
+    "media": {
+      "title": "Media Player",
+      "empty": "No media playing right now",
+      "unknownArtist": "Unknown Artist",
+      "previous": "Previous",
+      "play": "Play",
+      "pause": "Pause",
+      "next": "Next"
+    },
+    "system": {
+      "title": "System Monitor",
+      "cpu": "CPU",
+      "ram": "RAM",
+      "download": "Download",
+      "upload": "Upload"
+    }
+  },
+  "clipboard": {
+    "title": "Clipboard & Screenshots",
+    "captureBtn": "Screenshot",
+    "capturing": "Capturing...",
+    "searchPlaceholder": "Search text or links...",
+    "tabs": {
+      "all": "All",
+      "textLink": "Text & Links",
+      "screenshots": "Screenshots",
+      "pinned": "Pinned"
+    },
+    "types": {
+      "text": "Text",
+      "link": "Link",
+      "image": "Clipboard Image",
+      "screenshot": "Screenshot"
+    },
+    "badges": {
+      "pinned": "Pinned",
+      "onShutdown": "Clears on exit",
+      "expiringSoon": "<1m",
+      "hoursShort": "h",
+      "minutesShort": "m"
+    },
+    "feedback": {
+      "copied": "Copied to clipboard",
+      "screenshotSaved": "Screenshot captured",
+      "pinned": "Pinned permanently",
+      "unpinned": "Moved to temporary list",
+      "error": "Action failed"
+    },
+    "empty": {
+      "all": "No clipboard items or screenshots yet.",
+      "search": "No items match your search.",
+      "pinned": "No permanently pinned items yet."
+    },
+    "pin": "Pin Permanently",
+    "unpin": "Unpin",
+    "copy": "Copy",
+    "delete": "Delete",
+    "retention": {
+      "label": "Auto-Cleanup Duration",
+      "1h": "1 hour",
+      "3h": "3 hours",
+      "8h": "8 hours",
+      "12h": "12 hours",
+      "24h": "24 hours",
+      "on_shutdown": "On shutdown"
+    }
+  },
+  "notes": {
+    "tabs": {
+      "notes": "Quick Notes",
+      "calendar": "Calendar"
+    },
+    "newNote": "New Note",
+    "backToList": "Notes",
+    "searchPlaceholder": "Search notes...",
+    "untitled": "Untitled Note",
+    "titlePlaceholder": "Note title...",
+    "contentPlaceholder": "Write your thoughts here...",
+    "saving": "Saving...",
+    "saved": "Saved",
+    "pin": "Pin",
+    "unpin": "Unpin",
+    "delete": "Delete Note",
+    "empty": "No notes yet. Create a quick note!",
+    "emptySearch": "No notes match your search."
+  },
+  "calendar": {
+    "today": "Today",
+    "weekdays": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+    "addReminder": "Add Reminder",
+    "editReminder": "Edit Reminder",
+    "titlePlaceholder": "Reminder title...",
+    "descPlaceholder": "Short note (optional)...",
+    "timeLabel": "Time",
+    "save": "Save",
+    "cancel": "Cancel",
+    "emptyDay": "No reminders scheduled for this day.",
+    "reminderBannerTitle": "Reminder Due",
+    "markDone": "Done",
+    "dismiss": "Dismiss"
+  },
+  "tools": {
+    "modes": {
+      "images": "Image & Image→PDF",
+      "pdf": "PDF Merge / Split"
+    },
+    "dropzone": {
+      "titleImages": "Drag & drop images or click to browse",
+      "subtitleImages": "Supports PNG, JPEG, WEBP, ICO",
+      "titlePdf": "Drag & drop PDF files or click to browse",
+      "subtitlePdf": "Merge multiple PDFs or split pages",
+      "activeDrop": "Drop files here"
+    },
+    "targetFormat": "Target Format",
+    "jpegQuality": "JPEG Quality",
+    "jpegAlphaHint": "Transparent PNG areas are composited onto white",
+    "icoModeLabel": "ICO Resolution Mode",
+    "icoMulti": "Multi-size (16/32/48/256px)",
+    "icoSingle": "Single (256×256px)",
+    "pdfActions": {
+      "merge": "Merge PDFs",
+      "split": "Split PDF",
+      "pagesCount": "{{count}} pages",
+      "rangeLabel": "Page Range (empty = split every page)",
+      "rangePlaceholder": "e.g. 1-3, 5"
+    },
+    "output": {
+      "label": "Output Folder",
+      "sameAsSource": "Save next to source file",
+      "chooseFolder": "Choose Folder",
+      "resetFolder": "Reset"
+    },
+    "filesSelected": "{{count}} file(s) selected",
+    "clearAll": "Clear",
+    "convertBtn": "Convert",
+    "converting": "Processing...",
+    "successMsg": "{{count}} file(s) ready!",
+    "revealInFolder": "Show in Folder"
+  },
+  "settings": {
+    "edgePosition": "Edge Position",
+    "edges": {
+      "top": "Top",
+      "right": "Right",
+      "left": "Left"
+    },
+    "theme": "Theme",
+    "fullscreenGuard": "Fullscreen Guard",
+    "autostart": "Launch on Startup",
+    "language": "Language",
+    "shortcuts": "Global Shortcuts",
+    "shortcutActions": {
+      "toggleDrawer": "Toggle Drawer",
+      "screenshot": "Take Screenshot",
+      "clipboard": "Open Clipboard Tab",
+      "pressKeys": "Press keys... (Esc)",
+      "resetDefaults": "Reset Defaults",
+      "saved": "Shortcut updated"
+    },
+    "shortcutNeedModifier": "Please include at least one modifier key (Ctrl, Alt, or Shift).",
+    "shortcutDuplicateError": "This key combination is already assigned to another Kopis action.",
+    "mascotVisible": "Desktop Companion"
+  }
+}

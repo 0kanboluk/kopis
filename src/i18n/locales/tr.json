@@ -1,0 +1,198 @@
+{
+  "app": {
+    "name": "Kopis",
+    "subtitle": "Masaüstü Verimlilik Merkezi",
+    "offlineBadge": "Çevrimdışı"
+  },
+  "nav": {
+    "home": "Hızlı Bakış",
+    "clipboard": "Pano",
+    "notes": "Notlar & Takvim",
+    "tools": "Araçlar",
+    "settings": "Ayarlar",
+    "tearOffHint": "Yüzen pencere yapmak için dışarı sürükle",
+    "detachBtn": "Yüzen Pencereye Ayır",
+    "releasingToFloat": "Bırakınca yüzen pencere açılır"
+  },
+  "floating": {
+    "alwaysOnTop": "Her Zaman Üstte",
+    "dockToDrawer": "Çekmeceye Geri Al",
+    "close": "Pencereyi Kapat"
+  },
+  "home": {
+    "mascot": {
+      "greeting": "Masaüstü Dostu",
+      "toggleSleepHint": "Uyku / aktif mod için tıkla",
+      "states": {
+        "idle": "Hazır ve dinleniyor",
+        "hover": "Seni gördüğüme sevindim!",
+        "notification": "Yeni bir hatırlatıcın var!",
+        "working": "Dönüştürme / işlem üzerinde çalışıyor...",
+        "sleep": "Şşş... şekerleme yapıyor",
+        "success": "Harika! İşlem başarıyla tamamlandı!"
+      }
+    },
+    "media": {
+      "title": "Medya Oynatıcı",
+      "empty": "Şu an çalan medya yok",
+      "unknownArtist": "Bilinmeyen Sanatçı",
+      "previous": "Önceki",
+      "play": "Oynat",
+      "pause": "Duraklat",
+      "next": "Sonraki"
+    },
+    "system": {
+      "title": "Sistem Monitörü",
+      "cpu": "CPU",
+      "ram": "RAM",
+      "download": "İndirme",
+      "upload": "Yükleme"
+    }
+  },
+  "clipboard": {
+    "title": "Pano & Ekran Görüntüleri",
+    "captureBtn": "Ekran Görüntüsü",
+    "capturing": "Yakalanıyor...",
+    "searchPlaceholder": "Metin veya bağlantılarda ara...",
+    "tabs": {
+      "all": "Tümü",
+      "textLink": "Metin & Link",
+      "screenshots": "Görüntüler",
+      "pinned": "Kalıcı"
+    },
+    "types": {
+      "text": "Metin",
+      "link": "Bağlantı",
+      "image": "Pano Görseli",
+      "screenshot": "Ekran Görüntüsü"
+    },
+    "badges": {
+      "pinned": "Kalıcı",
+      "onShutdown": "Kapanışta silinir",
+      "expiringSoon": "<1dk",
+      "hoursShort": "s",
+      "minutesShort": "dk"
+    },
+    "feedback": {
+      "copied": "Panoya kopyalandı",
+      "screenshotSaved": "Ekran görüntüsü kaydedildi",
+      "pinned": "Kalıcı olarak sabitlendi",
+      "unpinned": "Geçici listeye alındı",
+      "error": "İşlem başarısız oldu"
+    },
+    "empty": {
+      "all": "Henüz kopyalanan bir öğe veya ekran görüntüsü yok.",
+      "search": "Aramanızla eşleşen öğe bulunamadı.",
+      "pinned": "Henüz kalıcı olarak sabitlenmiş bir öğe yok."
+    },
+    "pin": "Kalıcı Yap",
+    "unpin": "Sabitlemeyi Kaldır",
+    "copy": "Kopyala",
+    "delete": "Sil",
+    "retention": {
+      "label": "Otomatik Temizleme Süresi",
+      "1h": "1 saat",
+      "3h": "3 saat",
+      "8h": "8 saat",
+      "12h": "12 saat",
+      "24h": "24 saat",
+      "on_shutdown": "Sistem kapatılınca"
+    }
+  },
+  "notes": {
+    "tabs": {
+      "notes": "Hızlı Notlar",
+      "calendar": "Takvim"
+    },
+    "newNote": "Yeni Not",
+    "backToList": "Notlar",
+    "searchPlaceholder": "Notlarda ara...",
+    "untitled": "Başlıksız Not",
+    "titlePlaceholder": "Not başlığı...",
+    "contentPlaceholder": "Düşüncelerini buraya yaz...",
+    "saving": "Kaydediliyor...",
+    "saved": "Kaydedildi",
+    "pin": "Sabitle",
+    "unpin": "Sabitlemeyi Kaldır",
+    "delete": "Notu Sil",
+    "empty": "Henüz bir not yok. Hızlıca yeni bir not ekle!",
+    "emptySearch": "Aramanızla eşleşen not bulunamadı."
+  },
+  "calendar": {
+    "today": "Bugün",
+    "weekdays": ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"],
+    "addReminder": "Hatırlatıcı Ekle",
+    "editReminder": "Hatırlatıcıyı Düzenle",
+    "titlePlaceholder": "Hatırlatıcı başlığı...",
+    "descPlaceholder": "Kısa açıklama (isteğe bağlı)...",
+    "timeLabel": "Saat",
+    "save": "Kaydet",
+    "cancel": "İptal",
+    "emptyDay": "Seçili günde kayıtlı hatırlatıcı yok.",
+    "reminderBannerTitle": "Hatırlatıcı Zamanı",
+    "markDone": "Tamamlandı",
+    "dismiss": "Kapat"
+  },
+  "tools": {
+    "modes": {
+      "images": "Görsel & Görsel→PDF",
+      "pdf": "PDF Birleştir / Ayır"
+    },
+    "dropzone": {
+      "titleImages": "Görselleri sürükleyip bırakın veya seçin",
+      "subtitleImages": "PNG, JPEG, WEBP, ICO desteklenir",
+      "titlePdf": "PDF belgelerini sürükleyip bırakın veya seçin",
+      "subtitlePdf": "Çoklu PDF birleştirme ve sayfa ayırma",
+      "activeDrop": "Dosyaları buraya bırakın"
+    },
+    "targetFormat": "Hedef Format",
+    "jpegQuality": "JPEG Kalitesi",
+    "jpegAlphaHint": "Şeffaf PNG alanları beyaz zeminle birleştirilir",
+    "icoModeLabel": "ICO Boyut Yapısı",
+    "icoMulti": "Çoklu (16/32/48/256px)",
+    "icoSingle": "Tekli (256×256px)",
+    "pdfActions": {
+      "merge": "PDF Birleştir",
+      "split": "PDF Ayır",
+      "pagesCount": "{{count}} sayfa",
+      "rangeLabel": "Sayfa Aralığı (boş = tüm sayfaları tek tek ayır)",
+      "rangePlaceholder": "Örn: 1-3, 5"
+    },
+    "output": {
+      "label": "Çıktı Konumu",
+      "sameAsSource": "Kaynak dosyanın yanına kaydet",
+      "chooseFolder": "Klasör Seç",
+      "resetFolder": "Sıfırla"
+    },
+    "filesSelected": "{{count}} dosya seçildi",
+    "clearAll": "Temizle",
+    "convertBtn": "Dönüştür",
+    "converting": "İşleniyor...",
+    "successMsg": "{{count}} dosya hazır!",
+    "revealInFolder": "Klasörde Göster"
+  },
+  "settings": {
+    "edgePosition": "Kenar Konumu",
+    "edges": {
+      "top": "Üst",
+      "right": "Sağ",
+      "left": "Sol"
+    },
+    "theme": "Tema",
+    "fullscreenGuard": "Tam Ekran Koruması",
+    "autostart": "Başlangıçta Çalıştır",
+    "language": "Dil",
+    "shortcuts": "Global Kısayollar",
+    "shortcutActions": {
+      "toggleDrawer": "Çekmeceyi Aç / Kapat",
+      "screenshot": "Ekran Görüntüsü Al",
+      "clipboard": "Pano Sekmesini Aç",
+      "pressKeys": "Tuşlara basın... (Esc)",
+      "resetDefaults": "Varsayılanlar",
+      "saved": "Kısayol güncellendi"
+    },
+    "shortcutNeedModifier": "En az bir değiştirici tuş (Ctrl, Alt veya Shift) kullanın.",
+    "shortcutDuplicateError": "Bu tuş kombinasyonu başka bir Kopis aksiyonunda kullanılıyor.",
+    "mascotVisible": "Masaüstü Dostu"
+  }
+}
