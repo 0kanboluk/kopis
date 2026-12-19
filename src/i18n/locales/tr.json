@@ -5,18 +5,26 @@
     "offlineBadge": "Çevrimdışı"
   },
   "nav": {
-    "home": "Hızlı Bakış",
-    "clipboard": "Pano",
-    "notes": "Notlar & Takvim",
+    "media": "Medya Oynatıcı",
+    "mascot": "Masaüstü Dostu",
+    "calendar": "Takvim & Hatırlatıcılar",
+    "notes": "Notlar",
+    "clipboard": "Pano & Ekran Görüntüleri",
     "tools": "Araçlar",
-    "settings": "Ayarlar"
+    "system": "Sistem Monitörü",
+    "settings": "Ayarlar",
+    "dragToFloatHint": "Yüzen pencere yapmak için dışarı sürükle",
+    "releasingToFloat": "Bırakınca yüzen pencere açılır"
   },
   "widgets": {
-    "mascot": "Masaüstü Dostu",
     "media": "Medya Oynatıcı",
+    "mascot": "Masaüstü Dostu",
+    "calendar": "Takvim",
+    "notes": "Notlar",
+    "clipboard": "Pano",
+    "tools": "Araçlar",
     "system": "Sistem Monitörü",
-    "detachCardHint": "Yüzen mini pencere yapmak için sürükle veya tıkla",
-    "releasingCard": "Bırakınca mini widget açılır"
+    "settings": "Ayarlar"
   },
   "floating": {
     "alwaysOnTop": "Her Zaman Üstte",
@@ -55,6 +63,9 @@
   },
   "clipboard": {
     "title": "Pano & Ekran Görüntüleri",
+    "itemsCount": "{{count}} öğe",
+    "clearTemp": "Temizle",
+    "clearedFeedback": "Geçici öğeler temizlendi",
     "captureBtn": "Ekran Görüntüsü",
     "capturing": "Yakalanıyor...",
     "searchPlaceholder": "Metin veya bağlantılarda ara...",

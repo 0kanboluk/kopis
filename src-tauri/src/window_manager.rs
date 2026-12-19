@@ -25,14 +25,14 @@ pub const EVENT_FLOATING_GEOMETRY: &str = "kopis://floating-geometry-changed";
 pub const EVENT_FLOATING_CLOSED: &str = "kopis://floating-closed";
 
 /// Çekmece mantıksal boyutları (DPI ölçeği ile çarpılır)
-const DRAWER_SIDE_WIDTH: f64 = 420.0;
-const DRAWER_SIDE_HEIGHT: f64 = 660.0;
+const DRAWER_SIDE_WIDTH: f64 = 480.0;
+const DRAWER_SIDE_HEIGHT: f64 = 580.0;
 const DRAWER_TOP_WIDTH: f64 = 680.0;
 const DRAWER_TOP_HEIGHT: f64 = 420.0;
 
 const TRIGGER_THICKNESS: f64 = 10.0;
 const TRIGGER_LENGTH: f64 = 240.0;
-const EDGE_MARGIN: f64 = 8.0;
+const EDGE_MARGIN: f64 = 24.0;
 
 const TOAST_WIDTH: f64 = 352.0;
 const TOAST_SINGLE_HEIGHT: f64 = 142.0;
@@ -59,13 +59,18 @@ pub struct FloatingGeometryPayload {
     pub height: f64,
 }
 
-/// Her bireysel widget kartının kendine özel kompakt mantıksal boyutları:
+/// Her tekil sekme widget'ının kendine özel kompakt mantıksal boyutları:
 /// `(default_w, default_h, min_w, min_h)`
 fn widget_dimensions(widget_id: &str) -> Option<(f64, f64, f64, f64)> {
     match widget_id {
-        "mascot" => Some((276.0, 152.0, 236.0, 138.0)),
-        "media" => Some((344.0, 166.0, 286.0, 148.0)),
-        "system" => Some((344.0, 244.0, 286.0, 218.0)),
+        "media" => Some((440.0, 215.0, 360.0, 185.0)),
+        "mascot" => Some((320.0, 200.0, 260.0, 170.0)),
+        "system" => Some((380.0, 265.0, 310.0, 225.0)),
+        "calendar" => Some((400.0, 470.0, 340.0, 390.0)),
+        "notes" => Some((400.0, 450.0, 330.0, 360.0)),
+        "clipboard" => Some((480.0, 450.0, 370.0, 350.0)),
+        "tools" => Some((420.0, 470.0, 340.0, 380.0)),
+        "settings" => Some((400.0, 500.0, 340.0, 400.0)),
         _ => None,
     }
 }
@@ -110,24 +115,24 @@ pub fn position_windows_for_edge(app: &AppHandle, edge: EdgePosition) -> tauri::
         trigger.set_position(PhysicalPosition::new(tx as i32, ty as i32))?;
     }
 
-    // Drawer boyut ve konumu
+    // Drawer boyut ve konumu (yaslı olduğu ekran kenarına 0px tam temas eder)
     if let Some(drawer) = app.get_webview_window(DRAWER_LABEL) {
         let margin = (EDGE_MARGIN * scale).round();
         let (dw, dh, dx, dy) = match edge {
             EdgePosition::Right => {
-                let dw = (DRAWER_SIDE_WIDTH * scale).round().min(mw - margin * 2.0);
+                let dw = (DRAWER_SIDE_WIDTH * scale).round().min(mw - margin);
                 let dh = (DRAWER_SIDE_HEIGHT * scale).round().min(mh - margin * 2.0);
-                (dw, dh, mx + mw - dw - margin, my + (mh - dh) / 2.0)
+                (dw, dh, mx + mw - dw, my + (mh - dh) / 2.0)
             }
             EdgePosition::Left => {
-                let dw = (DRAWER_SIDE_WIDTH * scale).round().min(mw - margin * 2.0);
+                let dw = (DRAWER_SIDE_WIDTH * scale).round().min(mw - margin);
                 let dh = (DRAWER_SIDE_HEIGHT * scale).round().min(mh - margin * 2.0);
-                (dw, dh, mx + margin, my + (mh - dh) / 2.0)
+                (dw, dh, mx, my + (mh - dh) / 2.0)
             }
             EdgePosition::Top => {
                 let dw = (DRAWER_TOP_WIDTH * scale).round().min(mw - margin * 2.0);
-                let dh = (DRAWER_TOP_HEIGHT * scale).round().min(mh - margin * 2.0);
-                (dw, dh, mx + (mw - dw) / 2.0, my + margin)
+                let dh = (DRAWER_TOP_HEIGHT * scale).round().min(mh - margin);
+                (dw, dh, mx + (mw - dw) / 2.0, my)
             }
         };
 
@@ -295,7 +300,35 @@ pub fn open_module(app: &AppHandle, module_id: &str) -> tauri::Result<()> {
     Ok(())
 }
 
+struct CreatingWindowGuard {
+    app: AppHandle,
+    label: String,
+}
+
+impl Drop for CreatingWindowGuard {
+    fn drop(&mut self) {
+        let state = self.app.state::<AppState>();
+        if let Ok(mut set) = state.creating_windows.lock() {
+            set.remove(&self.label);
+        };
+    }
+}
+
+fn try_acquire_window_creation(app: &AppHandle, label: &str) -> Option<CreatingWindowGuard> {
+    let state = app.state::<AppState>();
+    let mut set = state.creating_windows.lock().ok()?;
+    if !set.insert(label.to_string()) {
+        return None;
+    }
+    Some(CreatingWindowGuard {
+        app: app.clone(),
+        label: label.to_string(),
+    })
+}
+
 /// Belirtilen bireysel kart için kompakt mini yüzen pencere (`widget-{widget_id}`) oluşturur.
+/// DİKKAT: Windows WebView2 ana-thread kilitlenmesini (deadlock) önlemek için bu fonksiyon
+/// her zaman `async` bir Tauri komutu içinden ayrı bir iş parçacığında (`spawn_blocking`) çağrılmalıdır.
 pub fn open_or_focus_floating_window(
     app: &AppHandle,
     spec: FloatingWindowSpec,
@@ -324,6 +357,17 @@ pub fn open_or_focus_floating_window(
             height: size.height as f64,
         });
     }
+
+    // Aynı pencere şu an başka bir thread'de oluşturuluyorsa çakışmayı engelle
+    let Some(_creation_guard) = try_acquire_window_creation(app, &label) else {
+        return Ok(FloatingGeometryPayload {
+            module_id: spec.module_id,
+            pos_x: spec.pos_x.unwrap_or(160.0),
+            pos_y: spec.pos_y.unwrap_or(140.0),
+            width: spec.width.unwrap_or(def_w),
+            height: spec.height.unwrap_or(def_h),
+        });
+    };
 
     let url = format!("index.html?window=widget&widget={}", spec.module_id);
     let win = WebviewWindowBuilder::new(app, &label, WebviewUrl::App(url.into()))
@@ -442,11 +486,20 @@ fn compute_safe_widget_position<R: tauri::Runtime>(
     )
 }
 
-/// Mini yüzen pencereyi kapatıp ana adayı (`drawer`) ilgili modülde (`home`) açar ("Adaya Geri Döndür").
+/// Mini yüzen pencereyi güvenli biçimde kapatır.
+pub fn close_floating_window(app: &AppHandle, widget_id: &str) -> Result<(), String> {
+    let label = format!("widget-{widget_id}");
+    if let Some(win) = app.get_webview_window(&label) {
+        win.close().map_err(|e| e.to_string())?;
+    }
+    Ok(())
+}
+
+/// Mini yüzen pencereyi kapatıp ana adayı (`drawer`) ilgili sekmede açar.
 pub fn dock_floating_to_drawer(app: &AppHandle, widget_id: &str) -> Result<(), String> {
     let label = format!("widget-{widget_id}");
     if let Some(win) = app.get_webview_window(&label) {
         let _ = win.close();
     }
-    open_module(app, "home").map_err(|e| e.to_string())
+    open_module(app, widget_id).map_err(|e| e.to_string())
 }

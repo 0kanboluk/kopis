@@ -1,4 +1,5 @@
 use serde::{Deserialize, Serialize};
+use std::collections::HashSet;
 use std::sync::{
     atomic::{AtomicBool, AtomicU32, AtomicU64, Ordering},
     Mutex,
@@ -115,6 +116,8 @@ pub struct AppState {
     pub monitor: Mutex<SystemMonitorState>,
     /// Uygulama tamamen kapatılırken yüzen pencerelerin `is_open = 1` kaydını korumak için bayrak
     pub is_quitting: AtomicBool,
+    /// Eşzamanlı aynı label ile WebView2 penceresi oluşturulmasını engelleyen kilit kümesi
+    pub creating_windows: Mutex<HashSet<String>>,
 }
 
 impl Default for AppState {
@@ -126,6 +129,7 @@ impl Default for AppState {
             clipboard: ClipboardTracker::default(),
             monitor: Mutex::new(SystemMonitorState::default()),
             is_quitting: AtomicBool::new(false),
+            creating_windows: Mutex::new(HashSet::new()),
         }
     }
 }

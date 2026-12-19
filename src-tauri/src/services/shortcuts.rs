@@ -55,7 +55,10 @@ pub fn apply_global_shortcuts(
     if !effective_toggle.is_empty() {
         let reg_res = gs.on_shortcut(effective_toggle.as_str(), |app_handle, _sc, event| {
             if event.state == ShortcutState::Pressed {
-                let _ = window_manager::toggle_drawer(app_handle);
+                let handle = app_handle.clone();
+                tauri::async_runtime::spawn_blocking(move || {
+                    let _ = window_manager::toggle_drawer(&handle);
+                });
             }
         });
 
@@ -64,7 +67,10 @@ pub fn apply_global_shortcuts(
                 // Alt+Space sistem tarafından tutuluyorsa Ctrl+Alt+K yedeğine geç
                 match gs.on_shortcut(FALLBACK_TOGGLE_SHORTCUT, |app_handle, _sc, event| {
                     if event.state == ShortcutState::Pressed {
-                        let _ = window_manager::toggle_drawer(app_handle);
+                        let handle = app_handle.clone();
+                        tauri::async_runtime::spawn_blocking(move || {
+                            let _ = window_manager::toggle_drawer(&handle);
+                        });
                     }
                 }) {
                     Ok(()) => {
@@ -105,7 +111,10 @@ pub fn apply_global_shortcuts(
     if !clip_sc.is_empty() {
         gs.on_shortcut(clip_sc.as_str(), |app_handle, _sc, event| {
             if event.state == ShortcutState::Pressed {
-                let _ = window_manager::open_module(app_handle, "clipboard");
+                let handle = app_handle.clone();
+                tauri::async_runtime::spawn_blocking(move || {
+                    let _ = window_manager::open_module(&handle, "clipboard");
+                });
             }
         })
         .map_err(|err| format!("'{clip_sc}' pano kısayolu kaydedilemedi ({err})"))?;

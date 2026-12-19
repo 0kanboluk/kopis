@@ -1,5 +1,5 @@
 /* ============================================================
- * Kopis Design System — Glassmorphism Theme Variables
+ * Kopis Design System — Floating Island Frosted Glass Variables
  * Light & Dark Mode
  * ============================================================ */
 
@@ -10,21 +10,23 @@
   --color-secondary: #d8e2dc;
   --color-accent: #f28482;
 
-  --color-glass-surface: rgba(255, 249, 249, 0.72);
-  --color-glass-border: rgba(255, 255, 255, 0.55);
+  /* Yumuşak pudra-cam */
+  --color-glass-surface: rgba(255, 245, 246, 0.78);
+  --color-glass-border: rgba(255, 255, 255, 0.62);
 
   --color-success: #52b788;
   --color-error: #e63946;
   --color-offline: #b8b2b4;
 
-  /* Türetilmiş yardımcı yüzey ve metin tokenları */
-  --color-text-main: #2f1f22;
-  --color-text-muted: #6e5a5f;
-  --color-card-surface: rgba(255, 255, 255, 0.52);
-  --color-hover-surface: rgba(251, 220, 220, 0.45);
+  /* Çerçevesiz hafif yarı saydam yüzey farkları */
+  --color-text-main: #2d1d21;
+  --color-text-muted: #755f65;
+  --color-card-surface: rgba(0, 0, 0, 0.035);
+  --color-hover-surface: rgba(0, 0, 0, 0.06);
 
-  --shadow-glass: 0 8px 32px rgba(107, 45, 54, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.65);
-  --shadow-drawer: 0 16px 48px rgba(107, 45, 54, 0.16);
+  --shadow-glass: 0 22px 46px rgba(107, 45, 54, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.82);
+  --shadow-drawer: 0 24px 48px rgba(107, 45, 54, 0.18);
 
   color-scheme: light;
 }
@@ -35,28 +37,30 @@
   --color-secondary: #4a5d57;
   --color-accent: #f5cac3;
 
-  --color-glass-surface: rgba(24, 19, 22, 0.68);
-  --color-glass-border: rgba(251, 220, 220, 0.12);
+  /* Sıcak mürdüm-füme yarı saydam buzlu cam */
+  --color-glass-surface: rgba(36, 28, 34, 0.72);
+  --color-glass-border: rgba(255, 255, 255, 0.09);
 
   --color-success: #74c69d;
   --color-error: #ff758f;
   --color-offline: #4e474a;
 
-  /* Türetilmiş yardımcı yüzey ve metin tokenları */
-  --color-text-main: #f7ecee;
-  --color-text-muted: #b6a5aa;
-  --color-card-surface: rgba(255, 255, 255, 0.05);
-  --color-hover-surface: rgba(229, 152, 155, 0.16);
+  /* Çerçevesiz hafif yarı saydam yüzey farkları */
+  --color-text-main: #f8eef0;
+  --color-text-muted: #b9a6ad;
+  --color-card-surface: rgba(255, 255, 255, 0.055);
+  --color-hover-surface: rgba(255, 255, 255, 0.095);
 
-  --shadow-glass: 0 8px 32px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(251, 220, 220, 0.08);
-  --shadow-drawer: 0 20px 56px rgba(0, 0, 0, 0.50);
+  --shadow-glass: 0 24px 48px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  --shadow-drawer: 0 24px 48px rgba(0, 0, 0, 0.38);
 
   color-scheme: dark;
 }
 
-/* Tipografi kısayolları */
 :root {
   --font-display: "Space Grotesk", sans-serif;
   --font-body: "Geist", "Inter", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --ease-island: cubic-bezier(0.22, 1, 0.36, 1);
 }

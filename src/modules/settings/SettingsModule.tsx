@@ -55,10 +55,6 @@ const MODIFIER_CODES = new Set([
   "MetaRight",
 ]);
 
-/**
- * Türkçe-Q / Türkçe-F / İngilizce klavye düzenlerinden bağımsız biçimde
- * fiziksel `KeyboardEvent.code` üzerinden geçerli Tauri kısayol dizgesi üretir.
- */
 function mapCodeToAcceleratorKey(code: string): string | null {
   if (code.startsWith("Key") && code.length === 4) {
     return code.slice(3).toUpperCase();
@@ -202,11 +198,11 @@ export const SettingsModule: React.FC<SettingsModuleProps> = ({
   ];
 
   return (
-    <div className="space-y-3 text-sm">
+    <div className="space-y-2.5 text-sm">
       {/* Kenar Konumu */}
-      <section className="glass-card p-3 space-y-2">
-        <div className="flex items-center gap-2 font-medium">
-          <Monitor size={15} className="text-accent" />
+      <section className="glass-card p-3.5 space-y-2">
+        <div className="flex items-center gap-2 font-medium text-xs text-text-muted">
+          <Monitor size={14} className="text-accent" />
           <span>{t("settings.edgePosition")}</span>
         </div>
         <div className="grid grid-cols-3 gap-1.5">
@@ -217,10 +213,10 @@ export const SettingsModule: React.FC<SettingsModuleProps> = ({
                 key={edge}
                 type="button"
                 onClick={() => void onUpdateSetting("edgePosition", edge)}
-                className={`py-1.5 px-2 rounded-widget text-xs font-medium transition-colors border ${
+                className={`py-1.5 px-2 rounded-full text-xs font-medium island-transition active:scale-95 ${
                   active
-                    ? "bg-primary text-on-primary border-transparent"
-                    : "border-glass-border text-text-muted hover:bg-[var(--color-hover-surface)]"
+                    ? "bg-primary text-on-primary"
+                    : "bg-[var(--color-hover-surface)] text-text-muted hover:text-text-main"
                 }`}
               >
                 {t(`settings.edges.${edge}`)}
@@ -230,93 +226,140 @@ export const SettingsModule: React.FC<SettingsModuleProps> = ({
         </div>
       </section>
 
-      {/* Tema */}
-      <section className="glass-card p-3 flex items-center justify-between">
-        <div className="flex items-center gap-2 font-medium">
-          {settings.theme === "light" ? (
-            <Sun size={15} className="text-accent" />
-          ) : (
-            <Moon size={15} className="text-accent" />
-          )}
-          <span>{t("settings.theme")}</span>
-        </div>
-        <div className="flex items-center gap-1 bg-black/5 dark:bg-white/5 p-0.5 rounded-pill">
-          <button
-            type="button"
-            onClick={() => void onUpdateSetting("theme", "light")}
-            className={`px-3 py-1 rounded-pill text-xs font-medium transition-colors ${
-              settings.theme === "light"
-                ? "bg-primary text-on-primary"
-                : "text-text-muted"
-            }`}
-          >
-            Light
-          </button>
-          <button
-            type="button"
-            onClick={() => void onUpdateSetting("theme", "dark")}
-            className={`px-3 py-1 rounded-pill text-xs font-medium transition-colors ${
-              settings.theme === "dark"
-                ? "bg-primary text-on-primary"
-                : "text-text-muted"
-            }`}
-          >
-            Dark
-          </button>
-        </div>
-      </section>
-
-      {/* Dil */}
-      <section className="glass-card p-3 flex items-center justify-between">
-        <div className="flex items-center gap-2 font-medium">
-          <Globe size={15} className="text-accent" />
-          <span>{t("settings.language")}</span>
-        </div>
-        <div className="flex items-center gap-1 bg-black/5 dark:bg-white/5 p-0.5 rounded-pill">
-          {LANGUAGES.map((lang) => (
+      {/* Tema & Dil */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <section className="glass-card p-3.5 flex items-center justify-between">
+          <div className="flex items-center gap-2 font-medium text-xs">
+            {settings.theme === "light" ? (
+              <Sun size={14} className="text-accent" />
+            ) : (
+              <Moon size={14} className="text-accent" />
+            )}
+            <span>{t("settings.theme")}</span>
+          </div>
+          <div className="flex items-center gap-1 bg-[var(--color-hover-surface)] p-0.5 rounded-full">
             <button
-              key={lang}
               type="button"
-              onClick={() => void onUpdateSetting("language", lang)}
-              className={`px-3 py-1 rounded-pill text-xs font-medium uppercase transition-colors ${
-                settings.language === lang
+              onClick={() => void onUpdateSetting("theme", "light")}
+              className={`px-2.5 py-1 rounded-full text-[11px] font-medium island-transition active:scale-95 ${
+                settings.theme === "light"
                   ? "bg-primary text-on-primary"
                   : "text-text-muted"
               }`}
             >
-              {lang}
+              Light
             </button>
-          ))}
-        </div>
-      </section>
+            <button
+              type="button"
+              onClick={() => void onUpdateSetting("theme", "dark")}
+              className={`px-2.5 py-1 rounded-full text-[11px] font-medium island-transition active:scale-95 ${
+                settings.theme === "dark"
+                  ? "bg-primary text-on-primary"
+                  : "text-text-muted"
+              }`}
+            >
+              Dark
+            </button>
+          </div>
+        </section>
 
-      {/* Tam Ekran Koruması */}
-      <section className="glass-card p-3 flex items-center justify-between">
-        <div className="flex items-center gap-2 font-medium">
-          <Shield size={15} className="text-accent" />
-          <span>{t("settings.fullscreenGuard")}</span>
+        <section className="glass-card p-3.5 flex items-center justify-between">
+          <div className="flex items-center gap-2 font-medium text-xs">
+            <Globe size={14} className="text-accent" />
+            <span>{t("settings.language")}</span>
+          </div>
+          <div className="flex items-center gap-1 bg-[var(--color-hover-surface)] p-0.5 rounded-full">
+            {LANGUAGES.map((lang) => (
+              <button
+                key={lang}
+                type="button"
+                onClick={() => void onUpdateSetting("language", lang)}
+                className={`px-2.5 py-1 rounded-full text-[11px] font-medium uppercase island-transition active:scale-95 ${
+                  settings.language === lang
+                    ? "bg-primary text-on-primary"
+                    : "text-text-muted"
+                }`}
+              >
+                {lang}
+              </button>
+            ))}
+          </div>
+        </section>
+      </div>
+
+      {/* Anahtarlar: Tam Ekran Koruması, Masaüstü Dostu, Başlangıçta Çalıştır */}
+      <section className="glass-card p-3.5 space-y-2.5">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2 text-xs font-medium">
+            <Shield size={14} className="text-accent" />
+            <span>{t("settings.fullscreenGuard")}</span>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={settings.fullscreenGuard}
+            onClick={() =>
+              void onUpdateSetting("fullscreenGuard", !settings.fullscreenGuard)
+            }
+            className={`w-9 h-5 rounded-full p-0.5 island-transition active:scale-95 flex items-center ${
+              settings.fullscreenGuard
+                ? "bg-success justify-end"
+                : "bg-offline justify-start"
+            }`}
+          >
+            <span className="h-4 w-4 rounded-full bg-white shadow" />
+          </button>
         </div>
-        <button
-          type="button"
-          role="switch"
-          aria-checked={settings.fullscreenGuard}
-          onClick={() =>
-            void onUpdateSetting("fullscreenGuard", !settings.fullscreenGuard)
-          }
-          className={`w-10 h-5 rounded-pill p-0.5 transition-colors flex items-center ${
-            settings.fullscreenGuard
-              ? "bg-success justify-end"
-              : "bg-offline justify-start"
-          }`}
-        >
-          <span className="h-4 w-4 rounded-pill bg-white shadow" />
-        </button>
+
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2 text-xs font-medium">
+            <Sparkles size={14} className="text-accent" />
+            <span>{t("settings.mascotVisible")}</span>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={settings.mascotVisible}
+            onClick={() =>
+              void onUpdateSetting("mascotVisible", !settings.mascotVisible)
+            }
+            className={`w-9 h-5 rounded-full p-0.5 island-transition active:scale-95 flex items-center ${
+              settings.mascotVisible
+                ? "bg-success justify-end"
+                : "bg-offline justify-start"
+            }`}
+          >
+            <span className="h-4 w-4 rounded-full bg-white shadow" />
+          </button>
+        </div>
+
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2 text-xs font-medium">
+            <Power size={14} className="text-accent" />
+            <span>{t("settings.autostart")}</span>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={settings.autostart}
+            onClick={() =>
+              void onUpdateSetting("autostart", !settings.autostart)
+            }
+            className={`w-9 h-5 rounded-full p-0.5 island-transition active:scale-95 flex items-center ${
+              settings.autostart
+                ? "bg-success justify-end"
+                : "bg-offline justify-start"
+            }`}
+          >
+            <span className="h-4 w-4 rounded-full bg-white shadow" />
+          </button>
+        </div>
       </section>
 
       {/* Pano Otomatik Temizleme Süresi */}
-      <section className="glass-card p-3 space-y-2">
-        <div className="flex items-center gap-2 font-medium">
-          <Clock size={15} className="text-accent" />
+      <section className="glass-card p-3.5 flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2 text-xs font-medium">
+          <Clock size={14} className="text-accent shrink-0" />
           <span>{t("clipboard.retention.label")}</span>
         </div>
         <select
@@ -327,7 +370,7 @@ export const SettingsModule: React.FC<SettingsModuleProps> = ({
               e.target.value as ClipboardRetention
             )
           }
-          className="w-full rounded-widget px-2.5 py-2 text-xs bg-[var(--color-card-surface)] border border-glass-border outline-none focus:border-accent"
+          className="rounded-full px-3 py-1.5 text-xs bg-[var(--color-hover-surface)] outline-none cursor-pointer"
         >
           {RETENTIONS.map((mode) => (
             <option key={mode} value={mode} className="text-black">
@@ -337,62 +380,18 @@ export const SettingsModule: React.FC<SettingsModuleProps> = ({
         </select>
       </section>
 
-      {/* Masaüstü Dostu (Görünürlük) */}
-      <section className="glass-card p-3 flex items-center justify-between">
-        <div className="flex items-center gap-2 font-medium">
-          <Sparkles size={15} className="text-accent" />
-          <span>{t("settings.mascotVisible")}</span>
-        </div>
-        <button
-          type="button"
-          role="switch"
-          aria-checked={settings.mascotVisible}
-          onClick={() =>
-            void onUpdateSetting("mascotVisible", !settings.mascotVisible)
-          }
-          className={`w-10 h-5 rounded-pill p-0.5 transition-colors flex items-center ${
-            settings.mascotVisible
-              ? "bg-success justify-end"
-              : "bg-offline justify-start"
-          }`}
-        >
-          <span className="h-4 w-4 rounded-pill bg-white shadow" />
-        </button>
-      </section>
-
-      {/* Başlangıçta Çalıştır */}
-      <section className="glass-card p-3 flex items-center justify-between">
-        <div className="flex items-center gap-2 font-medium">
-          <Power size={15} className="text-accent" />
-          <span>{t("settings.autostart")}</span>
-        </div>
-        <button
-          type="button"
-          role="switch"
-          aria-checked={settings.autostart}
-          onClick={() => void onUpdateSetting("autostart", !settings.autostart)}
-          className={`w-10 h-5 rounded-pill p-0.5 transition-colors flex items-center ${
-            settings.autostart
-              ? "bg-success justify-end"
-              : "bg-offline justify-start"
-          }`}
-        >
-          <span className="h-4 w-4 rounded-pill bg-white shadow" />
-        </button>
-      </section>
-
-      {/* Aktif Global Kısayollar Kaydedici */}
-      <section className="glass-card p-3 space-y-2">
+      {/* Global Kısayollar */}
+      <section className="glass-card p-3.5 space-y-2">
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2 font-medium">
-            <Keyboard size={15} className="text-accent" />
+          <div className="flex items-center gap-2 text-xs font-medium">
+            <Keyboard size={14} className="text-accent" />
             <span>{t("settings.shortcuts")}</span>
           </div>
 
           <button
             type="button"
             onClick={() => void handleResetDefaultShortcuts()}
-            className="inline-flex items-center gap-1 text-[11px] text-text-muted hover:text-text-main transition-colors"
+            className="inline-flex items-center gap-1 text-[11px] text-text-muted hover:text-text-main island-transition active:scale-95"
           >
             <RotateCcw size={11} />
             <span>{t("settings.shortcutActions.resetDefaults")}</span>
@@ -401,10 +400,10 @@ export const SettingsModule: React.FC<SettingsModuleProps> = ({
 
         {shortcutFeedback && (
           <div
-            className={`px-2.5 py-1 rounded-lg text-[11px] flex items-center gap-1.5 border ${
+            className={`px-3 py-1 rounded-full text-[11px] flex items-center gap-1.5 ${
               shortcutFeedback.isError
-                ? "bg-error/15 text-error border-error/30"
-                : "bg-success/15 text-success border-success/35"
+                ? "bg-error/15 text-error"
+                : "bg-success/15 text-success"
             }`}
           >
             {!shortcutFeedback.isError && <Check size={12} />}
@@ -432,15 +431,13 @@ export const SettingsModule: React.FC<SettingsModuleProps> = ({
                   onBlur={() => {
                     if (isRec) setRecordingKey(null);
                   }}
-                  className={`metric-value px-2.5 py-1 rounded-lg text-[11px] border transition-colors shrink-0 ${
+                  className={`metric-value px-3 py-1 rounded-full text-[11px] island-transition active:scale-95 shrink-0 ${
                     isRec
-                      ? "bg-primary text-on-primary border-accent animate-pulse"
-                      : "bg-black/5 dark:bg-white/10 border-glass-border hover:border-accent/60 text-text-main"
+                      ? "bg-primary text-on-primary animate-pulse"
+                      : "bg-[var(--color-hover-surface)] text-text-main hover:opacity-85"
                   }`}
                 >
-                  {isRec
-                    ? t("settings.shortcutActions.pressKeys")
-                    : row.value}
+                  {isRec ? t("settings.shortcutActions.pressKeys") : row.value}
                 </button>
               </div>
             );

@@ -1106,9 +1106,52 @@ export async function listOpenFloatingWindows(): Promise<
     `SELECT module_id, pos_x, pos_y, width, height, is_open, always_on_top
      FROM floating_windows
      WHERE is_open = 1
-       AND module_id IN ('mascot', 'media', 'system')`
+       AND module_id IN ('media', 'mascot', 'calendar', 'notes', 'clipboard', 'tools', 'system', 'settings')`
   );
   return rows.map(mapFloatingRow);
+}
+
+/**
+ * Kalıcı (is_pinned = 1) olanlara dokunmadan tüm geçici pano öğelerini ve geçici ekran
+ * görüntülerini hem veritabanından hem diskten anında temizler ("Temizle" butonu).
+ */
+export async function clearAllUnpinnedClipboardItems(): Promise<number> {
+  const db = await getDb();
+  const filesToDelete: string[] = [];
+
+  const clipFiles = await db.select<{ file_path: string | null }[]>(
+    `SELECT file_path FROM clipboard_items WHERE is_pinned = 0 AND file_path IS NOT NULL`
+  );
+  const shotFiles = await db.select<
+    { file_path: string; thumbnail_path: string | null }[]
+  >(`SELECT file_path, thumbnail_path FROM screenshots WHERE is_pinned = 0`);
+
+  for (const r of clipFiles) {
+    if (r.file_path) filesToDelete.push(r.file_path);
+  }
+  for (const s of shotFiles) {
+    if (s.file_path) filesToDelete.push(s.file_path);
+    if (s.thumbnail_path) filesToDelete.push(s.thumbnail_path);
+  }
+
+  const resClip = await db.execute(
+    `DELETE FROM clipboard_items WHERE is_pinned = 0`
+  );
+  const resShots = await db.execute(
+    `DELETE FROM screenshots WHERE is_pinned = 0`
+  );
+  const deleted = (resClip.rowsAffected ?? 0) + (resShots.rowsAffected ?? 0);
+
+  if (filesToDelete.length > 0) {
+    try {
+      await tauriApi.deleteStorageFiles(filesToDelete);
+    } catch (err) {
+      console.warn("Geçici dosyalar temizlenirken uyarı:", err);
+    }
+  }
+
+  await notifyClipboardDataChanged();
+  return deleted;
 }
 
 export async function upsertFloatingWindowGeometry(params: {

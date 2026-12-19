@@ -5,18 +5,26 @@
     "offlineBadge": "Offline"
   },
   "nav": {
-    "home": "Overview",
-    "clipboard": "Clipboard",
-    "notes": "Notes & Calendar",
+    "media": "Media Player",
+    "mascot": "Desktop Companion",
+    "calendar": "Calendar & Reminders",
+    "notes": "Notes",
+    "clipboard": "Clipboard & Screenshots",
     "tools": "Tools",
-    "settings": "Settings"
+    "system": "System Monitor",
+    "settings": "Settings",
+    "dragToFloatHint": "Drag out to detach as floating window",
+    "releasingToFloat": "Release to open floating window"
   },
   "widgets": {
-    "mascot": "Desktop Companion",
     "media": "Media Player",
+    "mascot": "Desktop Companion",
+    "calendar": "Calendar",
+    "notes": "Notes",
+    "clipboard": "Clipboard",
+    "tools": "Tools",
     "system": "System Monitor",
-    "detachCardHint": "Drag out or click to detach as mini widget",
-    "releasingCard": "Release to open mini widget"
+    "settings": "Settings"
   },
   "floating": {
     "alwaysOnTop": "Always on Top",
@@ -55,6 +63,9 @@
   },
   "clipboard": {
     "title": "Clipboard & Screenshots",
+    "itemsCount": "{{count}} items",
+    "clearTemp": "Clear",
+    "clearedFeedback": "Temporary items cleared",
     "captureBtn": "Screenshot",
     "capturing": "Capturing...",
     "searchPlaceholder": "Search text or links...",

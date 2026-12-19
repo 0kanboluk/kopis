@@ -3,12 +3,15 @@ import { useTranslation } from "react-i18next";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import {
   Activity,
-  CornerDownLeft,
-  GripHorizontal,
-  Music2,
+  Archive,
+  Bot,
+  Calendar,
+  Music,
   Pin,
   PinOff,
-  Sparkles,
+  Settings,
+  StickyNote,
+  Wrench,
   X,
   type LucideIcon,
 } from "lucide-react";
@@ -18,28 +21,53 @@ import {
   setFloatingWindowOpen,
 } from "@/services/db";
 import { tauriApi } from "@/services/tauri";
-import type { WidgetId } from "@/types";
-import { HomeModule } from "@/modules/home/HomeModule";
+import type { ShortcutSettingKey } from "@/hooks/useSettings";
+import type { AppSettings, WidgetId } from "@/types";
+import { MediaModule } from "@/modules/media/MediaModule";
+import { MascotModule } from "@/modules/mascot/MascotModule";
+import { CalendarModule } from "@/modules/calendar/CalendarModule";
+import { NotesModule } from "@/modules/notes/NotesModule";
+import { ClipboardModule } from "@/modules/clipboard/ClipboardModule";
+import { ToolsModule } from "@/modules/tools/ToolsModule";
+import { SystemModule } from "@/modules/system/SystemModule";
+import { SettingsModule } from "@/modules/settings/SettingsModule";
 
 interface FloatingWidgetHostProps {
   widgetId: WidgetId;
+  settings: AppSettings;
   hasNotificationMood: boolean;
+  onUpdateSetting: <K extends keyof AppSettings>(
+    key: K,
+    value: AppSettings[K]
+  ) => Promise<void>;
+  onUpdateShortcut: (
+    key: ShortcutSettingKey,
+    accelerator: string
+  ) => Promise<{ ok: boolean; applied?: string; error?: string }>;
 }
 
 const WIDGET_ICONS: Record<WidgetId, LucideIcon> = {
-  mascot: Sparkles,
-  media: Music2,
+  media: Music,
+  mascot: Bot,
+  calendar: Calendar,
+  notes: StickyNote,
+  clipboard: Archive,
+  tools: Wrench,
   system: Activity,
+  settings: Settings,
 };
 
 /**
- * Bireysel widget kartlarından (`widget-media`, `widget-system`, `widget-mascot`)
- * oluşturulan kompakt, şeffaf (`transparent: true`, `decorations: false`, `alwaysOnTop: true`)
- * mini yüzen pencere kabuğu.
+ * Üst sekme ikonundan sürüklenip ayrılan bağımsız yüzen pencere kabuğu (`widget-*`).
+ * Üstte yalnızca ince bir sürükleme çubuğu (`data-tauri-drag-region`) ile
+ * "Her Zaman Üstte" ve "Kapat" aksiyonlarını barındırır.
  */
 export const FloatingWidgetHost: React.FC<FloatingWidgetHostProps> = ({
   widgetId,
+  settings,
   hasNotificationMood,
+  onUpdateSetting,
+  onUpdateShortcut,
 }) => {
   const { t } = useTranslation();
   const [alwaysOnTop, setAlwaysOnTop] = useState(true);
@@ -65,30 +93,48 @@ export const FloatingWidgetHost: React.FC<FloatingWidgetHostProps> = ({
     }
   };
 
-  const handleDockToDrawer = async () => {
-    try {
-      await setFloatingWindowOpen(widgetId, false);
-      await tauriApi.dockFloatingWindow(widgetId);
-    } catch (err) {
-      console.warn("Adaya geri döndürme hatası:", err);
-    }
-  };
-
   const handleCloseWidget = async () => {
     try {
       await setFloatingWindowOpen(widgetId, false);
-      await getCurrentWindow().close();
+      await tauriApi.closeFloatingWindow(widgetId);
     } catch (err) {
-      console.warn("Mini widget kapatılamadı:", err);
+      console.warn("Yüzen pencere kapatılamadı:", err);
     }
   };
 
-  const Icon = WIDGET_ICONS[widgetId] ?? Activity;
+  const Icon = WIDGET_ICONS[widgetId] ?? Music;
+
+  const renderWidgetBody = () => {
+    switch (widgetId) {
+      case "media":
+        return <MediaModule isFloatingWidget />;
+      case "mascot":
+        return <MascotModule hasActiveNotification={hasNotificationMood} />;
+      case "calendar":
+        return <CalendarModule />;
+      case "notes":
+        return <NotesModule />;
+      case "clipboard":
+        return <ClipboardModule retentionMode={settings.clipboardRetention} />;
+      case "tools":
+        return <ToolsModule />;
+      case "system":
+        return <SystemModule isFloatingWidget />;
+      case "settings":
+        return (
+          <SettingsModule
+            settings={settings}
+            onUpdateSetting={onUpdateSetting}
+            onUpdateShortcut={onUpdateShortcut}
+          />
+        );
+    }
+  };
 
   return (
-    <div className="h-full w-full p-1.5">
-      <div className="glass-panel h-full w-full flex flex-col overflow-hidden">
-        {/* İnce Cam Sürükleme Çubuğu (data-tauri-drag-region) */}
+    <div className="h-full w-full p-2.5">
+      <div className="glass-panel rounded-[26px] h-full w-full flex flex-col overflow-hidden">
+        {/* İnce Sürükleme Çubuğu (data-tauri-drag-region): Her Zaman Üstte + Kapat */}
         <header
           data-tauri-drag-region
           onMouseDown={(e) => {
@@ -97,59 +143,42 @@ export const FloatingWidgetHost: React.FC<FloatingWidgetHostProps> = ({
               void getCurrentWindow().startDragging();
             }
           }}
-          className="px-2.5 py-1.5 border-b border-glass-border flex items-center justify-between gap-2 cursor-move select-none"
+          className="px-4 py-2 flex items-center justify-between gap-2 cursor-move select-none shrink-0"
         >
-          <div className="flex items-center gap-1.5 min-w-0 pointer-events-none">
-            <Icon size={12} className="text-accent shrink-0" />
-            <span className="font-display text-[11px] font-semibold truncate">
+          <div className="flex items-center gap-2 min-w-0 pointer-events-none">
+            <Icon size={13} strokeWidth={1.9} className="text-accent shrink-0" />
+            <span className="font-display text-xs font-medium text-text-muted truncate">
               {t(`widgets.${widgetId}`)}
             </span>
-            <GripHorizontal
-              size={11}
-              className="text-text-muted/55 shrink-0 ml-0.5"
-            />
           </div>
 
-          <div className="flex items-center gap-0.5 shrink-0">
+          <div className="flex items-center gap-1 shrink-0">
             <button
               type="button"
               onClick={() => void handleToggleAlwaysOnTop()}
               title={t("floating.alwaysOnTop")}
-              className={`p-1 rounded-lg transition-colors ${
+              className={`p-1.5 rounded-full island-transition active:scale-95 ${
                 alwaysOnTop
-                  ? "bg-primary text-on-primary"
-                  : "text-text-muted hover:text-text-main hover:bg-[var(--color-hover-surface)]"
+                  ? "text-accent bg-[var(--color-hover-surface)]"
+                  : "text-text-muted/65 hover:text-text-main hover:bg-[var(--color-hover-surface)]"
               }`}
             >
-              {alwaysOnTop ? <Pin size={11} /> : <PinOff size={11} />}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => void handleDockToDrawer()}
-              title={t("floating.dockToDrawer")}
-              className="p-1 rounded-lg text-text-muted hover:text-text-main hover:bg-[var(--color-hover-surface)] transition-colors"
-            >
-              <CornerDownLeft size={11} />
+              {alwaysOnTop ? <Pin size={12} /> : <PinOff size={12} />}
             </button>
 
             <button
               type="button"
               onClick={() => void handleCloseWidget()}
               title={t("floating.close")}
-              className="p-1 rounded-lg text-text-muted hover:text-error hover:bg-error/10 transition-colors"
+              className="p-1.5 rounded-full text-text-muted/65 hover:text-error hover:bg-error/10 island-transition active:scale-95"
             >
-              <X size={12} />
+              <X size={13} />
             </button>
           </div>
         </header>
 
-        <div className="flex-1 overflow-y-auto p-2.5 flex flex-col justify-center">
-          <HomeModule
-            standaloneWidget={widgetId}
-            hasActiveNotification={hasNotificationMood}
-            isFloatingWidget
-          />
+        <div className="flex-1 overflow-y-auto px-4 pb-4 pt-0.5">
+          {renderWidgetBody()}
         </div>
       </div>
     </div>

@@ -95,6 +95,8 @@ export const tauriApi = {
   cancelScheduledHide: () => invoke<void>("cancel_scheduled_hide"),
   createFloatingWindow: (spec: FloatingWindowSpec) =>
     invoke<FloatingGeometryPayload>("create_floating_window", { spec }),
+  closeFloatingWindow: (moduleId: WidgetId) =>
+    invoke<void>("close_floating_window", { moduleId }),
   dockFloatingWindow: (moduleId: WidgetId) =>
     invoke<void>("dock_floating_window", { moduleId }),
   showNotificationWindow: (itemCount = 1) =>

@@ -42,21 +42,17 @@ export const ToolsModule: React.FC = () => {
   const [mode, setMode] = useState<ToolMode>("images");
   const [isDragOver, setIsDragOver] = useState(false);
 
-  // Seçilen dosyalar
   const [imageFiles, setImageFiles] = useState<string[]>([]);
   const [pdfFiles, setPdfFiles] = useState<string[]>([]);
   const [pdfPageCounts, setPdfPageCounts] = useState<Record<string, number>>({});
 
-  // Görsel dönüştürme ayarları
   const [targetFormat, setTargetFormat] = useState<ImageTargetFormat>("webp");
   const [jpegQuality, setJpegQuality] = useState<number>(88);
   const [icoMultiSize, setIcoMultiSize] = useState<boolean>(true);
 
-  // PDF işlem ayarları
   const [pdfOp, setPdfOp] = useState<PdfOperation>("merge");
   const [pageRange, setPageRange] = useState<string>("");
 
-  // Ortak çıktı & durum
   const [customOutputDir, setCustomOutputDir] = useState<string | null>(null);
   const [processing, setProcessing] = useState(false);
   const [lastResult, setLastResult] = useState<ConversionBatchResult | null>(
@@ -139,7 +135,6 @@ export const ToolsModule: React.FC = () => {
     setLastResult(null);
   }, []);
 
-  // Tauri native sürükle-bırak olaylarını dinle
   useEffect(() => {
     const unlistenPromise = getCurrentWebview().onDragDropEvent((event) => {
       if (event.payload.type === "enter" || event.payload.type === "over") {
@@ -228,7 +223,6 @@ export const ToolsModule: React.FC = () => {
       moodTimerRef.current = null;
     }
 
-    // Maskotu "working" durumuna geçir
     void tauriApi.broadcastMascotMood("working");
 
     try {
@@ -265,7 +259,6 @@ export const ToolsModule: React.FC = () => {
 
       setLastResult(result);
 
-      // Maskotu geçici olarak "success" durumuna geçir
       void tauriApi.broadcastMascotMood("success");
       moodTimerRef.current = window.setTimeout(() => {
         void tauriApi.broadcastMascotMood(null);
@@ -287,19 +280,19 @@ export const ToolsModule: React.FC = () => {
   ];
 
   return (
-    <div className="space-y-2.5 text-sm">
-      {/* Mod Seçici: Görsel Dönüştürücü | PDF İşlemleri */}
-      <div className="grid grid-cols-2 gap-1 p-1 rounded-widget bg-black/5 dark:bg-white/5 border border-glass-border">
+    <div className="space-y-3 text-sm">
+      {/* Mod Seçici Hapları */}
+      <div className="grid grid-cols-2 gap-1.5 p-1 rounded-full bg-[var(--color-card-surface)]">
         <button
           type="button"
           onClick={() => {
             setMode("images");
             setErrorMsg(null);
           }}
-          className={`py-1.5 px-2 rounded-lg text-xs font-medium inline-flex items-center justify-center gap-1.5 transition-colors ${
+          className={`py-1.5 px-3 rounded-full text-xs font-medium inline-flex items-center justify-center gap-1.5 island-transition active:scale-95 ${
             mode === "images"
-              ? "bg-primary text-on-primary shadow-sm"
-              : "text-text-muted hover:bg-[var(--color-hover-surface)]"
+              ? "bg-primary text-on-primary"
+              : "text-text-muted hover:text-text-main"
           }`}
         >
           <FileImage size={13} />
@@ -312,10 +305,10 @@ export const ToolsModule: React.FC = () => {
             setMode("pdf");
             setErrorMsg(null);
           }}
-          className={`py-1.5 px-2 rounded-lg text-xs font-medium inline-flex items-center justify-center gap-1.5 transition-colors ${
+          className={`py-1.5 px-3 rounded-full text-xs font-medium inline-flex items-center justify-center gap-1.5 island-transition active:scale-95 ${
             mode === "pdf"
-              ? "bg-primary text-on-primary shadow-sm"
-              : "text-text-muted hover:bg-[var(--color-hover-surface)]"
+              ? "bg-primary text-on-primary"
+              : "text-text-muted hover:text-text-main"
           }`}
         >
           <FileText size={13} />
@@ -323,17 +316,17 @@ export const ToolsModule: React.FC = () => {
         </button>
       </div>
 
-      {/* Sürükle-Bırak Alanı (Dropzone) */}
+      {/* Ferah Sürükle-Bırak Yüzeyi */}
       <button
         type="button"
         onClick={() => void handleBrowseFiles()}
-        className={`w-full glass-card p-4 text-center border-2 border-dashed transition-all flex flex-col items-center justify-center gap-1.5 ${
+        className={`w-full glass-card p-5 text-center island-transition active:scale-[0.99] flex flex-col items-center justify-center gap-1.5 ${
           isDragOver
-            ? "border-accent bg-primary/35 scale-[1.01]"
-            : "border-glass-border hover:border-accent/60"
+            ? "bg-primary/35 scale-[1.01]"
+            : "hover:bg-[var(--color-hover-surface)]"
         }`}
       >
-        <div className="p-2 rounded-pill bg-primary/50 text-on-primary">
+        <div className="p-2.5 rounded-full bg-primary/50 text-on-primary">
           <Upload size={16} />
         </div>
         <p className="text-xs font-medium text-text-main">
@@ -350,9 +343,8 @@ export const ToolsModule: React.FC = () => {
         </p>
       </button>
 
-      {/* Başarı Bandı (#52B788 / #74C69D) + Klasörde Göster */}
       {lastResult && (
-        <div className="px-3 py-2 rounded-widget bg-success/15 text-success border border-success/35 flex items-center justify-between gap-2 text-xs">
+        <div className="px-3.5 py-2 rounded-2xl bg-success/15 text-success flex items-center justify-between gap-2 text-xs">
           <div className="flex items-center gap-1.5 min-w-0">
             <Check size={14} className="shrink-0" />
             <span className="font-medium truncate">
@@ -362,7 +354,7 @@ export const ToolsModule: React.FC = () => {
           <button
             type="button"
             onClick={() => void tauriApi.revealInFolder(lastResult.primaryPath)}
-            className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-success/20 hover:bg-success/30 font-medium shrink-0 transition-colors"
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-success/20 hover:bg-success/30 font-medium shrink-0 island-transition active:scale-95"
           >
             <FolderOpen size={12} />
             <span>{t("tools.revealInFolder")}</span>
@@ -370,9 +362,8 @@ export const ToolsModule: React.FC = () => {
         </div>
       )}
 
-      {/* Hata Mesajı */}
       {errorMsg && (
-        <div className="px-3 py-2 rounded-widget bg-error/15 text-error border border-error/30 flex items-center justify-between gap-2 text-xs">
+        <div className="px-3.5 py-2 rounded-2xl bg-error/15 text-error flex items-center justify-between gap-2 text-xs">
           <span className="break-words">{errorMsg}</span>
           <button
             type="button"
@@ -384,10 +375,9 @@ export const ToolsModule: React.FC = () => {
         </div>
       )}
 
-      {/* Seçilen Dosya Listesi */}
       {activeFiles.length > 0 && (
-        <section className="glass-card p-2.5 space-y-1.5">
-          <div className="flex items-center justify-between text-[11px] text-text-muted px-0.5">
+        <section className="glass-card p-3 space-y-1.5">
+          <div className="flex items-center justify-between text-[11px] text-text-muted px-1">
             <span className="font-medium">
               {t("tools.filesSelected", { count: activeFiles.length })}
             </span>
@@ -398,7 +388,7 @@ export const ToolsModule: React.FC = () => {
                 else setPdfFiles([]);
                 setLastResult(null);
               }}
-              className="hover:text-error transition-colors"
+              className="hover:text-error island-transition"
             >
               {t("tools.clearAll")}
             </button>
@@ -408,7 +398,7 @@ export const ToolsModule: React.FC = () => {
             {activeFiles.map((filePath, idx) => (
               <div
                 key={filePath}
-                className="px-2 py-1 rounded-lg bg-black/5 dark:bg-white/5 flex items-center justify-between gap-1.5 text-xs"
+                className="px-2.5 py-1.5 rounded-xl bg-[var(--color-hover-surface)] flex items-center justify-between gap-1.5 text-xs"
               >
                 <div className="flex items-center gap-1.5 min-w-0">
                   {mode === "images" ? (
@@ -420,7 +410,7 @@ export const ToolsModule: React.FC = () => {
                     {getBaseName(filePath)}
                   </span>
                   {mode === "pdf" && pdfPageCounts[filePath] !== undefined && (
-                    <span className="metric-value text-[10px] px-1.5 py-0.2 rounded-pill bg-secondary/70 text-text-muted shrink-0">
+                    <span className="metric-value text-[10px] px-2 py-0.2 rounded-full bg-secondary/60 text-text-muted shrink-0">
                       {t("tools.pdfActions.pagesCount", {
                         count: pdfPageCounts[filePath],
                       })}
@@ -429,26 +419,28 @@ export const ToolsModule: React.FC = () => {
                 </div>
 
                 <div className="flex items-center gap-0.5 shrink-0">
-                  {mode === "pdf" && pdfOp === "merge" && activeFiles.length > 1 && (
-                    <>
-                      <button
-                        type="button"
-                        disabled={idx === 0}
-                        onClick={() => movePdfItem(idx, -1)}
-                        className="p-0.5 text-text-muted hover:text-text-main disabled:opacity-30"
-                      >
-                        <ArrowUp size={11} />
-                      </button>
-                      <button
-                        type="button"
-                        disabled={idx === activeFiles.length - 1}
-                        onClick={() => movePdfItem(idx, 1)}
-                        className="p-0.5 text-text-muted hover:text-text-main disabled:opacity-30"
-                      >
-                        <ArrowDown size={11} />
-                      </button>
-                    </>
-                  )}
+                  {mode === "pdf" &&
+                    pdfOp === "merge" &&
+                    activeFiles.length > 1 && (
+                      <>
+                        <button
+                          type="button"
+                          disabled={idx === 0}
+                          onClick={() => movePdfItem(idx, -1)}
+                          className="p-0.5 text-text-muted hover:text-text-main disabled:opacity-30"
+                        >
+                          <ArrowUp size={11} />
+                        </button>
+                        <button
+                          type="button"
+                          disabled={idx === activeFiles.length - 1}
+                          onClick={() => movePdfItem(idx, 1)}
+                          className="p-0.5 text-text-muted hover:text-text-main disabled:opacity-30"
+                        >
+                          <ArrowDown size={11} />
+                        </button>
+                      </>
+                    )}
                   <button
                     type="button"
                     onClick={() => {
@@ -473,14 +465,13 @@ export const ToolsModule: React.FC = () => {
         </section>
       )}
 
-      {/* Görsel Format & Kalite Ayarları */}
       {mode === "images" ? (
-        <section className="glass-card p-3 space-y-2.5">
+        <section className="glass-card p-3.5 space-y-3">
           <div className="space-y-1.5">
             <span className="text-xs font-medium text-text-muted">
               {t("tools.targetFormat")}
             </span>
-            <div className="grid grid-cols-5 gap-1">
+            <div className="grid grid-cols-5 gap-1.5">
               {IMAGE_FORMATS.map((fmt) => {
                 const active = targetFormat === fmt.id;
                 return (
@@ -488,10 +479,10 @@ export const ToolsModule: React.FC = () => {
                     key={fmt.id}
                     type="button"
                     onClick={() => setTargetFormat(fmt.id)}
-                    className={`py-1.5 rounded-lg text-xs font-medium metric-value transition-colors border ${
+                    className={`py-1.5 rounded-full text-xs font-medium metric-value island-transition active:scale-95 ${
                       active
-                        ? "bg-primary text-on-primary border-transparent"
-                        : "border-glass-border text-text-muted hover:bg-[var(--color-hover-surface)]"
+                        ? "bg-primary text-on-primary"
+                        : "bg-[var(--color-hover-surface)] text-text-muted hover:text-text-main"
                     }`}
                   >
                     {fmt.label}
@@ -501,9 +492,8 @@ export const ToolsModule: React.FC = () => {
             </div>
           </div>
 
-          {/* JPEG veya Görsel->PDF için Kalite & Beyaz Zemin Bilgisi */}
           {(targetFormat === "jpeg" || targetFormat === "pdf") && (
-            <div className="space-y-1 pt-0.5">
+            <div className="space-y-1">
               <div className="flex items-center justify-between text-xs">
                 <span className="text-text-muted">{t("tools.jpegQuality")}</span>
                 <span className="metric-value font-medium">%{jpegQuality}</span>
@@ -523,20 +513,19 @@ export const ToolsModule: React.FC = () => {
             </div>
           )}
 
-          {/* ICO Boyut Seçeneği */}
           {targetFormat === "ico" && (
-            <div className="space-y-1 pt-0.5">
+            <div className="space-y-1.5">
               <span className="text-xs text-text-muted">
                 {t("tools.icoModeLabel")}
               </span>
-              <div className="grid grid-cols-2 gap-1">
+              <div className="grid grid-cols-2 gap-1.5">
                 <button
                   type="button"
                   onClick={() => setIcoMultiSize(true)}
-                  className={`py-1 px-2 rounded-lg text-[11px] font-medium border transition-colors ${
+                  className={`py-1.5 px-2.5 rounded-full text-[11px] font-medium island-transition active:scale-95 ${
                     icoMultiSize
-                      ? "bg-primary text-on-primary border-transparent"
-                      : "border-glass-border text-text-muted"
+                      ? "bg-primary text-on-primary"
+                      : "bg-[var(--color-hover-surface)] text-text-muted"
                   }`}
                 >
                   {t("tools.icoMulti")}
@@ -544,10 +533,10 @@ export const ToolsModule: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setIcoMultiSize(false)}
-                  className={`py-1 px-2 rounded-lg text-[11px] font-medium border transition-colors ${
+                  className={`py-1.5 px-2.5 rounded-full text-[11px] font-medium island-transition active:scale-95 ${
                     !icoMultiSize
-                      ? "bg-primary text-on-primary border-transparent"
-                      : "border-glass-border text-text-muted"
+                      ? "bg-primary text-on-primary"
+                      : "bg-[var(--color-hover-surface)] text-text-muted"
                   }`}
                 >
                   {t("tools.icoSingle")}
@@ -557,16 +546,15 @@ export const ToolsModule: React.FC = () => {
           )}
         </section>
       ) : (
-        /* PDF Birleştirme / Ayırma Ayarları */
-        <section className="glass-card p-3 space-y-2.5">
+        <section className="glass-card p-3.5 space-y-2.5">
           <div className="grid grid-cols-2 gap-1.5">
             <button
               type="button"
               onClick={() => setPdfOp("merge")}
-              className={`py-1.5 px-2 rounded-lg text-xs font-medium inline-flex items-center justify-center gap-1.5 border transition-colors ${
+              className={`py-1.5 px-3 rounded-full text-xs font-medium inline-flex items-center justify-center gap-1.5 island-transition active:scale-95 ${
                 pdfOp === "merge"
-                  ? "bg-primary text-on-primary border-transparent"
-                  : "border-glass-border text-text-muted hover:bg-[var(--color-hover-surface)]"
+                  ? "bg-primary text-on-primary"
+                  : "bg-[var(--color-hover-surface)] text-text-muted hover:text-text-main"
               }`}
             >
               <Layers size={13} />
@@ -576,10 +564,10 @@ export const ToolsModule: React.FC = () => {
             <button
               type="button"
               onClick={() => setPdfOp("split")}
-              className={`py-1.5 px-2 rounded-lg text-xs font-medium inline-flex items-center justify-center gap-1.5 border transition-colors ${
+              className={`py-1.5 px-3 rounded-full text-xs font-medium inline-flex items-center justify-center gap-1.5 island-transition active:scale-95 ${
                 pdfOp === "split"
-                  ? "bg-primary text-on-primary border-transparent"
-                  : "border-glass-border text-text-muted hover:bg-[var(--color-hover-surface)]"
+                  ? "bg-primary text-on-primary"
+                  : "bg-[var(--color-hover-surface)] text-text-muted hover:text-text-main"
               }`}
             >
               <Scissors size={13} />
@@ -597,15 +585,14 @@ export const ToolsModule: React.FC = () => {
                 value={pageRange}
                 onChange={(e) => setPageRange(e.target.value)}
                 placeholder={t("tools.pdfActions.rangePlaceholder")}
-                className="w-full px-2.5 py-1.5 rounded-widget text-xs metric-value bg-[var(--color-card-surface)] border border-glass-border outline-none focus:border-accent select-text"
+                className="w-full px-3 py-1.5 rounded-xl text-xs metric-value bg-[var(--color-hover-surface)] outline-none select-text"
               />
             </div>
           )}
         </section>
       )}
 
-      {/* Çıktı Konumu + Dönüştür Aksiyonu */}
-      <section className="glass-card p-2.5 space-y-2">
+      <section className="glass-card p-3 space-y-2.5">
         <div className="flex items-center justify-between gap-2 text-xs">
           <div className="min-w-0 flex-1">
             <span className="text-[10px] uppercase tracking-wide text-text-muted block">
@@ -621,12 +608,12 @@ export const ToolsModule: React.FC = () => {
             </p>
           </div>
 
-          <div className="flex items-center gap-1 shrink-0">
+          <div className="flex items-center gap-1.5 shrink-0">
             {customOutputDir && (
               <button
                 type="button"
                 onClick={() => setCustomOutputDir(null)}
-                className="px-2 py-1 rounded-lg text-[11px] text-text-muted hover:text-text-main"
+                className="px-2 py-1 rounded-full text-[11px] text-text-muted hover:text-text-main active:scale-95"
               >
                 {t("tools.output.resetFolder")}
               </button>
@@ -634,7 +621,7 @@ export const ToolsModule: React.FC = () => {
             <button
               type="button"
               onClick={() => void handleChooseOutputFolder()}
-              className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-medium bg-secondary/65 hover:opacity-85 transition-opacity"
+              className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-[11px] font-medium bg-[var(--color-hover-surface)] hover:opacity-85 island-transition active:scale-95"
             >
               <FolderOpen size={12} />
               <span>{t("tools.output.chooseFolder")}</span>
@@ -646,7 +633,7 @@ export const ToolsModule: React.FC = () => {
           type="button"
           disabled={!canConvert}
           onClick={() => void handleRunConversion()}
-          className="w-full py-2 px-3 rounded-widget text-xs font-semibold bg-primary text-on-primary hover:opacity-90 disabled:opacity-45 transition-opacity inline-flex items-center justify-center gap-1.5 shadow-sm"
+          className="w-full py-2 px-4 rounded-full text-xs font-semibold bg-primary text-on-primary hover:opacity-90 disabled:opacity-45 island-transition active:scale-95 inline-flex items-center justify-center gap-1.5"
         >
           <Sparkles size={14} />
           <span>

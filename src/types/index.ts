@@ -10,9 +10,17 @@ export type ClipboardRetention =
   | "24h"
   | "on_shutdown";
 
-export type ModuleId = "home" | "clipboard" | "notes" | "tools" | "settings";
+export type ModuleId =
+  | "media"
+  | "mascot"
+  | "calendar"
+  | "notes"
+  | "clipboard"
+  | "tools"
+  | "system"
+  | "settings";
 
-export type WidgetId = "mascot" | "media" | "system";
+export type WidgetId = ModuleId;
 
 export type MascotMood =
   | "idle"

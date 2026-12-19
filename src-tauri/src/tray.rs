@@ -58,7 +58,10 @@ pub fn setup_tray(app: &AppHandle) -> tauri::Result<()> {
     let handle_menu = move |app: &AppHandle, event: tauri::menu::MenuEvent| match event.id.as_ref()
     {
         "toggle_drawer" => {
-            let _ = window_manager::toggle_drawer(app);
+            let app_handle = app.clone();
+            tauri::async_runtime::spawn_blocking(move || {
+                let _ = window_manager::toggle_drawer(&app_handle);
+            });
         }
         "screenshot" => {
             let app_handle = app.clone();
@@ -67,7 +70,10 @@ pub fn setup_tray(app: &AppHandle) -> tauri::Result<()> {
             });
         }
         "settings" => {
-            let _ = window_manager::open_module(app, "settings");
+            let app_handle = app.clone();
+            tauri::async_runtime::spawn_blocking(move || {
+                let _ = window_manager::open_module(&app_handle, "settings");
+            });
         }
         TRAY_FULLSCREEN_GUARD_ID => {
             let next_settings = {
@@ -106,7 +112,10 @@ pub fn setup_tray(app: &AppHandle) -> tauri::Result<()> {
                 ..
             } = event
             {
-                let _ = window_manager::toggle_drawer(tray.app_handle());
+                let handle = tray.app_handle().clone();
+                tauri::async_runtime::spawn_blocking(move || {
+                    let _ = window_manager::toggle_drawer(&handle);
+                });
             }
         });
         existing_tray.on_menu_event(handle_menu);
@@ -128,7 +137,10 @@ pub fn setup_tray(app: &AppHandle) -> tauri::Result<()> {
                     ..
                 } = event
                 {
-                    let _ = window_manager::toggle_drawer(tray.app_handle());
+                    let handle = tray.app_handle().clone();
+                    tauri::async_runtime::spawn_blocking(move || {
+                        let _ = window_manager::toggle_drawer(&handle);
+                    });
                 }
             })
             .on_menu_event(handle_menu)
