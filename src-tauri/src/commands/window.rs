@@ -45,6 +45,16 @@ pub fn dock_floating_window(app: AppHandle, module_id: String) -> Result<(), Str
 }
 
 #[tauri::command]
+pub fn show_notification_window(app: AppHandle, item_count: Option<usize>) -> Result<(), String> {
+    window_manager::show_notification_toast(&app, item_count.unwrap_or(1))
+}
+
+#[tauri::command]
+pub fn hide_notification_window(app: AppHandle) -> Result<(), String> {
+    window_manager::hide_notification_toast(&app)
+}
+
+#[tauri::command]
 pub fn set_edge_position(app: AppHandle, position: EdgePosition) -> Result<(), String> {
     {
         let state = app.state::<AppState>();

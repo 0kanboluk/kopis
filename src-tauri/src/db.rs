@@ -15,5 +15,11 @@ pub fn migrations() -> Vec<Migration> {
             sql: include_str!("../migrations/002_milestone4.sql"),
             kind: MigrationKind::Up,
         },
+        Migration {
+            version: 3,
+            description: "v011_card_level_floating_widgets",
+            sql: include_str!("../migrations/003_v011_fixes.sql"),
+            kind: MigrationKind::Up,
+        },
     ]
 }

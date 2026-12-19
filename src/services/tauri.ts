@@ -6,9 +6,9 @@ import type {
   LanguageCode,
   MascotMood,
   MediaState,
-  ModuleId,
   SystemMetrics,
   ThemeMode,
+  WidgetId,
 } from "@/types";
 
 export const EVENT_MASCOT_MOOD_OVERRIDE = "kopis://mascot-mood-override";
@@ -47,7 +47,7 @@ export interface RelocatedMediaPaths {
 }
 
 export interface FloatingWindowSpec {
-  moduleId: ModuleId;
+  moduleId: WidgetId;
   posX?: number | null;
   posY?: number | null;
   width?: number | null;
@@ -56,7 +56,7 @@ export interface FloatingWindowSpec {
 }
 
 export interface FloatingGeometryPayload {
-  moduleId: ModuleId;
+  moduleId: WidgetId;
   posX: number;
   posY: number;
   width: number;
@@ -95,8 +95,11 @@ export const tauriApi = {
   cancelScheduledHide: () => invoke<void>("cancel_scheduled_hide"),
   createFloatingWindow: (spec: FloatingWindowSpec) =>
     invoke<FloatingGeometryPayload>("create_floating_window", { spec }),
-  dockFloatingWindow: (moduleId: ModuleId) =>
+  dockFloatingWindow: (moduleId: WidgetId) =>
     invoke<void>("dock_floating_window", { moduleId }),
+  showNotificationWindow: (itemCount = 1) =>
+    invoke<void>("show_notification_window", { itemCount }),
+  hideNotificationWindow: () => invoke<void>("hide_notification_window"),
   setEdgePosition: (position: EdgePosition) =>
     invoke<void>("set_edge_position", { position }),
   syncRuntimeSettings: (settings: RuntimeSettingsPayload) =>

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { listen } from "@tauri-apps/api/event";
 import {
@@ -7,7 +7,6 @@ import {
   StickyNote,
   Wrench,
   Settings,
-  ExternalLink,
   X,
   type LucideIcon,
 } from "lucide-react";
@@ -18,10 +17,6 @@ interface DrawerShellProps {
   activeModule: ModuleId;
   edgePosition: EdgePosition;
   onSelectModule: (id: ModuleId) => void;
-  onTearOffModule: (
-    id: ModuleId,
-    dropScreenPos?: { x: number; y: number }
-  ) => Promise<void>;
   children: React.ReactNode;
 }
 
@@ -35,31 +30,21 @@ const NAV_ITEMS: { id: ModuleId; icon: LucideIcon }[] = [
 
 const EVENT_DRAWER_STATE = "kopis://drawer-state";
 const EVENT_NAVIGATE_MODULE = "kopis://navigate-module";
-const TEAR_OFF_DISTANCE_PX = 36;
 
 /**
- * Ana çekmece (drawer) kabuğu:
- * - Fare içine girdiğinde bekleyen gizlemeyi iptal eder; ayrıldığında kısa gecikmeyle gizler.
- * - Üst çubuktaki "Yüzen Pencereye Ayır" ikonuyla veya alt sekmelerden herhangi birini
- *   fareyle tutup dışarı sürükleyip bırakarak (`tear-off`) bağımsız `widget-<modul>` penceresi açar.
+ * Ana çekmece (yüzen ada) kabuğu (v0.1.1-fix):
+ * - Yüzen ada olduğu yerde sabit kalır; tam sekme/ada koparma davranışı kaldırılmıştır
+ *   (yalnızca bireysel widget kartları kendi üzerinden koparılabilir).
+ * - Fare içine girdiğinde bekleyen gizlemeyi iptal eder, ayrıldığında kısa gecikmeyle gizler.
  */
 export const DrawerShell: React.FC<DrawerShellProps> = ({
   activeModule,
   edgePosition,
   onSelectModule,
-  onTearOffModule,
   children,
 }) => {
   const { t } = useTranslation();
   const [visible, setVisible] = useState(true);
-  const [tearingModule, setTearingModule] = useState<ModuleId | null>(null);
-
-  const dragStateRef = useRef<{
-    moduleId: ModuleId;
-    startX: number;
-    startY: number;
-    crossedThreshold: boolean;
-  } | null>(null);
 
   useEffect(() => {
     const unlistenState = listen<boolean>(EVENT_DRAWER_STATE, (event) => {
@@ -75,55 +60,6 @@ export const DrawerShell: React.FC<DrawerShellProps> = ({
     };
   }, [onSelectModule]);
 
-  const handleTabPointerDown = (
-    moduleId: ModuleId,
-    e: React.PointerEvent<HTMLButtonElement>
-  ) => {
-    if (e.button !== 0) return;
-    e.currentTarget.setPointerCapture(e.pointerId);
-    dragStateRef.current = {
-      moduleId,
-      startX: e.clientX,
-      startY: e.clientY,
-      crossedThreshold: false,
-    };
-  };
-
-  const handleTabPointerMove = (e: React.PointerEvent<HTMLButtonElement>) => {
-    const st = dragStateRef.current;
-    if (!st) return;
-    const dist = Math.hypot(e.clientX - st.startX, e.clientY - st.startY);
-    if (dist >= TEAR_OFF_DISTANCE_PX && !st.crossedThreshold) {
-      st.crossedThreshold = true;
-      setTearingModule(st.moduleId);
-    } else if (dist < TEAR_OFF_DISTANCE_PX && st.crossedThreshold) {
-      st.crossedThreshold = false;
-      setTearingModule(null);
-    }
-  };
-
-  const handleTabPointerUp = (e: React.PointerEvent<HTMLButtonElement>) => {
-    const st = dragStateRef.current;
-    dragStateRef.current = null;
-    setTearingModule(null);
-
-    if (e.currentTarget.hasPointerCapture(e.pointerId)) {
-      e.currentTarget.releasePointerCapture(e.pointerId);
-    }
-
-    if (!st) return;
-
-    if (st.crossedThreshold) {
-      const dropPos = {
-        x: Math.max(20, e.screenX - 180),
-        y: Math.max(20, e.screenY - 24),
-      };
-      void onTearOffModule(st.moduleId, dropPos);
-    } else {
-      onSelectModule(st.moduleId);
-    }
-  };
-
   const hiddenTransform =
     edgePosition === "right"
       ? "translate-x-4 opacity-0"
@@ -138,9 +74,7 @@ export const DrawerShell: React.FC<DrawerShellProps> = ({
         void tauriApi.cancelScheduledHide();
       }}
       onMouseLeave={() => {
-        if (!dragStateRef.current) {
-          void tauriApi.scheduleHideDrawer(260);
-        }
+        void tauriApi.scheduleHideDrawer(260);
       }}
     >
       <div
@@ -155,21 +89,10 @@ export const DrawerShell: React.FC<DrawerShellProps> = ({
               {t("app.name")}
             </h1>
           </div>
-          <div className="flex items-center gap-1.5">
-            <span className="text-xs text-text-muted mr-0.5">
+          <div className="flex items-center gap-2">
+            <span className="text-xs text-text-muted">
               {t(`nav.${activeModule}`)}
             </span>
-
-            <button
-              type="button"
-              onClick={() => void onTearOffModule(activeModule)}
-              title={t("nav.detachBtn")}
-              className="p-1.5 rounded-pill text-text-muted hover:text-text-main hover:bg-[var(--color-hover-surface)] transition-colors"
-              aria-label={t("nav.detachBtn")}
-            >
-              <ExternalLink size={13} />
-            </button>
-
             <button
               type="button"
               onClick={() => void tauriApi.hideDrawer()}
@@ -181,34 +104,19 @@ export const DrawerShell: React.FC<DrawerShellProps> = ({
           </div>
         </header>
 
-        {tearingModule && (
-          <div className="mx-3 mt-2 px-3 py-1.5 rounded-pill text-[11px] font-medium bg-primary text-on-primary text-center shadow-sm animate-pulse">
-            {t(`nav.${tearingModule}`)} • {t("nav.releasingToFloat")}
-          </div>
-        )}
-
         <main className="flex-1 overflow-y-auto p-3">{children}</main>
 
         <nav className="px-2 py-2 border-t border-glass-border flex items-center justify-around">
           {NAV_ITEMS.map(({ id, icon: Icon }) => {
             const isActive = activeModule === id;
-            const isTearing = tearingModule === id;
             return (
               <button
                 key={id}
                 type="button"
-                onPointerDown={(e) => handleTabPointerDown(id, e)}
-                onPointerMove={handleTabPointerMove}
-                onPointerUp={handleTabPointerUp}
-                onPointerCancel={() => {
-                  dragStateRef.current = null;
-                  setTearingModule(null);
-                }}
-                title={`${t(`nav.${id}`)} — ${t("nav.tearOffHint")}`}
-                className={`p-2 rounded-widget transition-all touch-none ${
-                  isTearing
-                    ? "scale-110 bg-accent text-white shadow"
-                    : isActive
+                onClick={() => onSelectModule(id)}
+                title={t(`nav.${id}`)}
+                className={`p-2 rounded-widget transition-colors ${
+                  isActive
                     ? "bg-primary text-on-primary"
                     : "text-text-muted hover:bg-[var(--color-hover-surface)]"
                 }`}

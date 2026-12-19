@@ -9,15 +9,19 @@
     "clipboard": "Clipboard",
     "notes": "Notes & Calendar",
     "tools": "Tools",
-    "settings": "Settings",
-    "tearOffHint": "Drag out to detach as floating window",
-    "detachBtn": "Detach as Floating Window",
-    "releasingToFloat": "Release to open floating widget"
+    "settings": "Settings"
+  },
+  "widgets": {
+    "mascot": "Desktop Companion",
+    "media": "Media Player",
+    "system": "System Monitor",
+    "detachCardHint": "Drag out or click to detach as mini widget",
+    "releasingCard": "Release to open mini widget"
   },
   "floating": {
     "alwaysOnTop": "Always on Top",
-    "dockToDrawer": "Return to Drawer",
-    "close": "Close Window"
+    "dockToDrawer": "Return to Hub",
+    "close": "Close Widget"
   },
   "home": {
     "mascot": {
@@ -130,6 +134,7 @@
     "cancel": "Cancel",
     "emptyDay": "No reminders scheduled for this day.",
     "reminderBannerTitle": "Reminder Due",
+    "snooze5m": "Snooze (5m)",
     "markDone": "Done",
     "dismiss": "Dismiss"
   },

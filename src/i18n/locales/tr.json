@@ -9,15 +9,19 @@
     "clipboard": "Pano",
     "notes": "Notlar & Takvim",
     "tools": "Araçlar",
-    "settings": "Ayarlar",
-    "tearOffHint": "Yüzen pencere yapmak için dışarı sürükle",
-    "detachBtn": "Yüzen Pencereye Ayır",
-    "releasingToFloat": "Bırakınca yüzen pencere açılır"
+    "settings": "Ayarlar"
+  },
+  "widgets": {
+    "mascot": "Masaüstü Dostu",
+    "media": "Medya Oynatıcı",
+    "system": "Sistem Monitörü",
+    "detachCardHint": "Yüzen mini pencere yapmak için sürükle veya tıkla",
+    "releasingCard": "Bırakınca mini widget açılır"
   },
   "floating": {
     "alwaysOnTop": "Her Zaman Üstte",
-    "dockToDrawer": "Çekmeceye Geri Al",
-    "close": "Pencereyi Kapat"
+    "dockToDrawer": "Adaya Geri Döndür",
+    "close": "Widget'ı Kapat"
   },
   "home": {
     "mascot": {
@@ -130,7 +134,8 @@
     "cancel": "İptal",
     "emptyDay": "Seçili günde kayıtlı hatırlatıcı yok.",
     "reminderBannerTitle": "Hatırlatıcı Zamanı",
-    "markDone": "Tamamlandı",
+    "snooze5m": "Ertele (5 dk)",
+    "markDone": "Tamam",
     "dismiss": "Kapat"
   },
   "tools": {

@@ -1,7 +1,10 @@
-//! Çoklu pencere yönetimi:
+//! Çoklu pencere yönetimi (v0.1.1-fix):
 //! - `edge-trigger`: Ekranın üst/sağ/sol kenarında yaşayan ince hover alanı
-//! - `drawer`: Ana açılır çekmece
-//! - `widget-{module_id}`: Sekmeden koparılan bağımsız yüzen (tear-off) pencereler
+//! - `drawer`: Ana açılır çekmece (yüzen ada; olduğu yerde kalır)
+//! - `widget-{widget_id}`: Bireysel widget kartlarından (`media`, `system`, `mascot`)
+//!   koparılan kompakt, şeffaf mini yüzen pencereler
+//! - `notification-toast`: Hatırlatıcı çaldığında çekmeceyi açmadan ve klavye odağını
+//!   çalmadan (`focusable: false`) kenardan beliren küçük bildirim penceresi
 
 use crate::services::fullscreen_guard;
 use crate::state::{AppState, EdgePosition};
@@ -14,6 +17,7 @@ use tauri::{
 
 pub const EDGE_TRIGGER_LABEL: &str = "edge-trigger";
 pub const DRAWER_LABEL: &str = "drawer";
+pub const NOTIFICATION_TOAST_LABEL: &str = "notification-toast";
 
 pub const EVENT_DRAWER_STATE: &str = "kopis://drawer-state";
 pub const EVENT_NAVIGATE_MODULE: &str = "kopis://navigate-module";
@@ -30,13 +34,14 @@ const TRIGGER_THICKNESS: f64 = 10.0;
 const TRIGGER_LENGTH: f64 = 240.0;
 const EDGE_MARGIN: f64 = 8.0;
 
-const DEFAULT_WIDGET_WIDTH: f64 = 390.0;
-const DEFAULT_WIDGET_HEIGHT: f64 = 540.0;
+const TOAST_WIDTH: f64 = 352.0;
+const TOAST_SINGLE_HEIGHT: f64 = 142.0;
+const TOAST_MULTI_HEIGHT: f64 = 236.0;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct FloatingWindowSpec {
-    pub module_id: String,
+    pub module_id: String, // "media" | "system" | "mascot"
     pub pos_x: Option<f64>,
     pub pos_y: Option<f64>,
     pub width: Option<f64>,
@@ -54,14 +59,18 @@ pub struct FloatingGeometryPayload {
     pub height: f64,
 }
 
-fn is_valid_module_id(module_id: &str) -> bool {
-    matches!(
-        module_id,
-        "home" | "clipboard" | "notes" | "tools" | "settings"
-    )
+/// Her bireysel widget kartının kendine özel kompakt mantıksal boyutları:
+/// `(default_w, default_h, min_w, min_h)`
+fn widget_dimensions(widget_id: &str) -> Option<(f64, f64, f64, f64)> {
+    match widget_id {
+        "mascot" => Some((276.0, 152.0, 236.0, 138.0)),
+        "media" => Some((344.0, 166.0, 286.0, 148.0)),
+        "system" => Some((344.0, 244.0, 286.0, 218.0)),
+        _ => None,
+    }
 }
 
-/// Seçilen kenar konumuna göre `edge-trigger` ve `drawer` pencerelerini hizalar.
+/// Seçilen kenar konumuna göre `edge-trigger`, `drawer` ve `notification-toast` pencerelerini hizalar.
 pub fn position_windows_for_edge(app: &AppHandle, edge: EdgePosition) -> tauri::Result<()> {
     let monitor = match app.primary_monitor()? {
         Some(m) => m,
@@ -126,6 +135,79 @@ pub fn position_windows_for_edge(app: &AppHandle, edge: EdgePosition) -> tauri::
         drawer.set_position(PhysicalPosition::new(dx as i32, dy as i32))?;
     }
 
+    Ok(())
+}
+
+/// Bağımsız hatırlatıcı bildirim penceresini (`notification-toast`) çekmeceyi açmadan
+/// ve kullanıcının klavye odağını çalmadan kenarda konumlandırıp gösterir.
+pub fn show_notification_toast(app: &AppHandle, item_count: usize) -> Result<(), String> {
+    let edge = {
+        let state = app.state::<AppState>();
+        let settings = state.settings.lock().unwrap();
+        settings.edge_position
+    };
+
+    let toast = match app.get_webview_window(NOTIFICATION_TOAST_LABEL) {
+        Some(w) => w,
+        None => WebviewWindowBuilder::new(
+            app,
+            NOTIFICATION_TOAST_LABEL,
+            WebviewUrl::App("index.html?window=notification".into()),
+        )
+        .title("Kopis Bildirim")
+        .transparent(true)
+        .decorations(false)
+        .always_on_top(true)
+        .skip_taskbar(true)
+        .resizable(false)
+        .shadow(false)
+        .focusable(false)
+        .visible(false)
+        .inner_size(TOAST_WIDTH, TOAST_SINGLE_HEIGHT)
+        .build()
+        .map_err(|e| format!("Bildirim penceresi oluşturulamadı: {e}"))?,
+    };
+
+    let _ = toast.set_focusable(false);
+
+    if let Ok(Some(monitor)) = app.primary_monitor() {
+        let scale = monitor.scale_factor();
+        let mon_pos = monitor.position();
+        let mon_size = monitor.size();
+
+        let mx = mon_pos.x as f64;
+        let my = mon_pos.y as f64;
+        let mw = mon_size.width as f64;
+
+        let margin = (14.0 * scale).round();
+        let logical_h = if item_count > 1 {
+            TOAST_MULTI_HEIGHT
+        } else {
+            TOAST_SINGLE_HEIGHT
+        };
+        let tw = (TOAST_WIDTH * scale).round();
+        let th = (logical_h * scale).round();
+
+        let (tx, ty) = match edge {
+            EdgePosition::Right => (mx + mw - tw - margin, my + margin * 2.0),
+            EdgePosition::Left => (mx + margin, my + margin * 2.0),
+            EdgePosition::Top => (mx + (mw - tw) / 2.0, my + margin),
+        };
+
+        let _ = toast.set_size(PhysicalSize::new(tw as u32, th as u32));
+        let _ = toast.set_position(PhysicalPosition::new(tx as i32, ty as i32));
+    }
+
+    // set_focus() ÇAĞRILMAZ: aktif uygulamanın klavye odağı korunur
+    toast.show().map_err(|e| e.to_string())?;
+    Ok(())
+}
+
+/// Bildirim penceresini gizler.
+pub fn hide_notification_toast(app: &AppHandle) -> Result<(), String> {
+    if let Some(toast) = app.get_webview_window(NOTIFICATION_TOAST_LABEL) {
+        toast.hide().map_err(|e| e.to_string())?;
+    }
     Ok(())
 }
 
@@ -213,14 +295,13 @@ pub fn open_module(app: &AppHandle, module_id: &str) -> tauri::Result<()> {
     Ok(())
 }
 
-/// Belirtilen modül için bağımsız yüzen pencere (`widget-{module_id}`) oluşturur veya odaklanır.
+/// Belirtilen bireysel kart için kompakt mini yüzen pencere (`widget-{widget_id}`) oluşturur.
 pub fn open_or_focus_floating_window(
     app: &AppHandle,
     spec: FloatingWindowSpec,
 ) -> Result<FloatingGeometryPayload, String> {
-    if !is_valid_module_id(&spec.module_id) {
-        return Err(format!("Geçersiz modül kimliği: {}", spec.module_id));
-    }
+    let (def_w, def_h, min_w, min_h) = widget_dimensions(&spec.module_id)
+        .ok_or_else(|| format!("Geçersiz widget kart kimliği: {}", spec.module_id))?;
 
     let label = format!("widget-{}", spec.module_id);
     let always_on_top = spec.always_on_top.unwrap_or(true);
@@ -232,7 +313,9 @@ pub fn open_or_focus_floating_window(
         let pos = existing
             .outer_position()
             .unwrap_or(PhysicalPosition::new(120, 120));
-        let size = existing.inner_size().unwrap_or(PhysicalSize::new(390, 540));
+        let size = existing
+            .inner_size()
+            .unwrap_or(PhysicalSize::new(def_w as u32, def_h as u32));
         return Ok(FloatingGeometryPayload {
             module_id: spec.module_id,
             pos_x: pos.x as f64,
@@ -242,7 +325,7 @@ pub fn open_or_focus_floating_window(
         });
     }
 
-    let url = format!("index.html?window=widget&module={}", spec.module_id);
+    let url = format!("index.html?window=widget&widget={}", spec.module_id);
     let win = WebviewWindowBuilder::new(app, &label, WebviewUrl::App(url.into()))
         .title(format!("Kopis • {}", spec.module_id))
         .transparent(true)
@@ -253,20 +336,28 @@ pub fn open_or_focus_floating_window(
         .minimizable(false)
         .skip_taskbar(true)
         .shadow(false)
-        .min_inner_size(330.0, 360.0)
-        .inner_size(DEFAULT_WIDGET_WIDTH, DEFAULT_WIDGET_HEIGHT)
+        .min_inner_size(min_w, min_h)
+        .inner_size(def_w, def_h)
         .visible(false)
         .build()
-        .map_err(|e| format!("Yüzen pencere oluşturulamadı: {e}"))?;
+        .map_err(|e| format!("Mini yüzen pencere oluşturulamadı: {e}"))?;
 
     // Kaydedilmiş fiziksel boyut varsa uygula
+    let scale = app
+        .primary_monitor()
+        .ok()
+        .flatten()
+        .map(|m| m.scale_factor())
+        .unwrap_or(1.0);
+    let min_phys_w = (min_w * scale).round();
+    let min_phys_h = (min_h * scale).round();
+
     if let (Some(w), Some(h)) = (spec.width, spec.height) {
-        if w >= 300.0 && h >= 320.0 {
+        if w >= min_phys_w && h >= min_phys_h {
             let _ = win.set_size(PhysicalSize::new(w.round() as u32, h.round() as u32));
         }
     }
 
-    // Kaydedilmiş konum varsa ekran sınırları içinde doğrula, yoksa merkeze yakın konumla
     let applied_pos = compute_safe_widget_position(app, spec.pos_x, spec.pos_y, &win);
     let _ = win.set_position(applied_pos);
 
@@ -274,19 +365,20 @@ pub fn open_or_focus_floating_window(
     let _ = win.set_focus();
 
     let final_pos = win.outer_position().unwrap_or(applied_pos);
-    let final_size = win.inner_size().unwrap_or(PhysicalSize::new(390, 540));
+    let final_size = win
+        .inner_size()
+        .unwrap_or(PhysicalSize::new(def_w as u32, def_h as u32));
 
     let win_clone = win.clone();
     let app_handle = app.clone();
-    let module_key = spec.module_id.clone();
+    let widget_key = spec.module_id.clone();
 
     win.on_window_event(move |event| match event {
         tauri::WindowEvent::Moved(_) | tauri::WindowEvent::Resized(_) => {
             if let (Ok(pos), Ok(size)) = (win_clone.outer_position(), win_clone.inner_size()) {
-                // Küçültülmüş (-32000) koordinatları veritabanına yazma
-                if pos.x > -10_000 && pos.y > -10_000 && size.width >= 200 && size.height >= 200 {
+                if pos.x > -10_000 && pos.y > -10_000 && size.width >= 150 && size.height >= 110 {
                     let payload = FloatingGeometryPayload {
-                        module_id: module_key.clone(),
+                        module_id: widget_key.clone(),
                         pos_x: pos.x as f64,
                         pos_y: pos.y as f64,
                         width: size.width as f64,
@@ -302,7 +394,7 @@ pub fn open_or_focus_floating_window(
                 .is_quitting
                 .load(Ordering::SeqCst);
             if !quitting {
-                let _ = app_handle.emit(EVENT_FLOATING_CLOSED, &module_key);
+                let _ = app_handle.emit(EVENT_FLOATING_CLOSED, &widget_key);
             }
         }
         _ => {}
@@ -323,7 +415,7 @@ fn compute_safe_widget_position<R: tauri::Runtime>(
     saved_y: Option<f64>,
     win: &tauri::WebviewWindow<R>,
 ) -> PhysicalPosition<i32> {
-    let win_size = win.inner_size().unwrap_or(PhysicalSize::new(390, 540));
+    let win_size = win.inner_size().unwrap_or(PhysicalSize::new(340, 180));
 
     if let Ok(Some(mon)) = app.primary_monitor() {
         let mp = mon.position();
@@ -331,7 +423,7 @@ fn compute_safe_widget_position<R: tauri::Runtime>(
         let min_x = mp.x;
         let min_y = mp.y;
         let max_x = (mp.x + ms.width as i32 - 120).max(min_x);
-        let max_y = (mp.y + ms.height as i32 - 120).max(min_y);
+        let max_y = (mp.y + ms.height as i32 - 100).max(min_y);
 
         if let (Some(sx), Some(sy)) = (saved_x, saved_y) {
             let cx = (sx.round() as i32).clamp(min_x, max_x);
@@ -339,7 +431,6 @@ fn compute_safe_widget_position<R: tauri::Runtime>(
             return PhysicalPosition::new(cx, cy);
         }
 
-        // Varsayılan: birincil ekranın ortasına yakın zarif yerleşim
         let cx = mp.x + ((ms.width as i32 - win_size.width as i32) / 2).max(40);
         let cy = mp.y + ((ms.height as i32 - win_size.height as i32) / 2).max(40);
         return PhysicalPosition::new(cx, cy);
@@ -351,11 +442,11 @@ fn compute_safe_widget_position<R: tauri::Runtime>(
     )
 }
 
-/// Yüzen pencereyi kapatıp ilgili sekmeyi ana çekmecede açar ("Çekmeceye Geri Al").
-pub fn dock_floating_to_drawer(app: &AppHandle, module_id: &str) -> Result<(), String> {
-    let label = format!("widget-{module_id}");
+/// Mini yüzen pencereyi kapatıp ana adayı (`drawer`) ilgili modülde (`home`) açar ("Adaya Geri Döndür").
+pub fn dock_floating_to_drawer(app: &AppHandle, widget_id: &str) -> Result<(), String> {
+    let label = format!("widget-{widget_id}");
     if let Some(win) = app.get_webview_window(&label) {
         let _ = win.close();
     }
-    open_module(app, module_id).map_err(|e| e.to_string())
+    open_module(app, "home").map_err(|e| e.to_string())
 }

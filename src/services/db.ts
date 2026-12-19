@@ -14,10 +14,10 @@ import type {
   EdgePosition,
   FloatingWindowRecord,
   LanguageCode,
-  ModuleId,
   NoteItem,
   ScreenshotItem,
   ThemeMode,
+  WidgetId,
 } from "@/types";
 
 export const EVENT_CLIPBOARD_DATA_CHANGED = "kopis://clipboard-data-changed";
@@ -1030,12 +1030,40 @@ export async function markCalendarEventNotified(id: string): Promise<void> {
   await notifyCalendarChanged();
 }
 
+/**
+ * Hatırlatıcıyı belirtilen dakika kadar (varsayılan 5 dk) erteler ve yeniden bildirim bekler.
+ */
+export async function snoozeCalendarEvent(
+  id: string,
+  minutes = 5
+): Promise<void> {
+  const db = await getDb();
+  const target = new Date(Date.now() + minutes * 60_000);
+  const y = target.getFullYear();
+  const m = String(target.getMonth() + 1).padStart(2, "0");
+  const d = String(target.getDate()).padStart(2, "0");
+  const hh = String(target.getHours()).padStart(2, "0");
+  const mm = String(target.getMinutes()).padStart(2, "0");
+
+  await db.execute(
+    `UPDATE calendar_events
+     SET event_date = $1,
+         event_time = $2,
+         remind_at = $3,
+         is_notified = 0,
+         updated_at = datetime('now')
+     WHERE id = $4`,
+    [`${y}-${m}-${d}`, `${hh}:${mm}`, target.toISOString(), id]
+  );
+  await notifyCalendarChanged();
+}
+
 // ============================================================
-// Yüzen Pencere (Tear-off Floating Window) Konum & Durum Kalıcılığı (Milestone 4)
+// Mini Yüzen Widget (Tear-off Card Window) Konum & Durum Kalıcılığı
 // ============================================================
 
 interface FloatingWindowRow {
-  module_id: ModuleId;
+  module_id: WidgetId;
   pos_x: number | null;
   pos_y: number | null;
   width: number | null;
@@ -1057,7 +1085,7 @@ function mapFloatingRow(row: FloatingWindowRow): FloatingWindowRecord {
 }
 
 export async function getFloatingWindowState(
-  moduleId: ModuleId
+  moduleId: WidgetId
 ): Promise<FloatingWindowRecord | null> {
   const db = await getDb();
   const rows = await db.select<FloatingWindowRow[]>(
@@ -1077,13 +1105,14 @@ export async function listOpenFloatingWindows(): Promise<
   const rows = await db.select<FloatingWindowRow[]>(
     `SELECT module_id, pos_x, pos_y, width, height, is_open, always_on_top
      FROM floating_windows
-     WHERE is_open = 1`
+     WHERE is_open = 1
+       AND module_id IN ('mascot', 'media', 'system')`
   );
   return rows.map(mapFloatingRow);
 }
 
 export async function upsertFloatingWindowGeometry(params: {
-  moduleId: ModuleId;
+  moduleId: WidgetId;
   posX: number;
   posY: number;
   width: number;
@@ -1122,7 +1151,7 @@ export async function upsertFloatingWindowGeometry(params: {
 }
 
 export async function setFloatingWindowOpen(
-  moduleId: ModuleId,
+  moduleId: WidgetId,
   isOpen: boolean
 ): Promise<void> {
   const db = await getDb();
@@ -1137,7 +1166,7 @@ export async function setFloatingWindowOpen(
 }
 
 export async function setFloatingWindowAlwaysOnTop(
-  moduleId: ModuleId,
+  moduleId: WidgetId,
   alwaysOnTop: boolean
 ): Promise<void> {
   const db = await getDb();

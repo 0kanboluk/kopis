@@ -12,6 +12,8 @@ export type ClipboardRetention =
 
 export type ModuleId = "home" | "clipboard" | "notes" | "tools" | "settings";
 
+export type WidgetId = "mascot" | "media" | "system";
+
 export type MascotMood =
   | "idle"
   | "hover"
@@ -105,7 +107,7 @@ export interface MediaState {
 }
 
 export interface FloatingWindowRecord {
-  moduleId: ModuleId;
+  moduleId: WidgetId;
   posX: number | null;
   posY: number | null;
   width: number | null;

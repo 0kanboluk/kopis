@@ -2,15 +2,13 @@ import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import {
-  ClipboardList,
+  Activity,
   CornerDownLeft,
   GripHorizontal,
-  Home,
+  Music2,
   Pin,
   PinOff,
-  Settings,
-  StickyNote,
-  Wrench,
+  Sparkles,
   X,
   type LucideIcon,
 } from "lucide-react";
@@ -20,73 +18,48 @@ import {
   setFloatingWindowOpen,
 } from "@/services/db";
 import { tauriApi } from "@/services/tauri";
-import type { ShortcutSettingKey } from "@/hooks/useSettings";
-import type { AppSettings, CalendarEvent, ModuleId } from "@/types";
-import { ReminderBanner } from "@/components/common/ReminderBanner";
+import type { WidgetId } from "@/types";
 import { HomeModule } from "@/modules/home/HomeModule";
-import { ClipboardModule } from "@/modules/clipboard/ClipboardModule";
-import { NotesCalendarModule } from "@/modules/notes/NotesCalendarModule";
-import { ToolsModule } from "@/modules/tools/ToolsModule";
-import { SettingsModule } from "@/modules/settings/SettingsModule";
 
 interface FloatingWidgetHostProps {
-  moduleId: ModuleId;
-  settings: AppSettings;
-  onUpdateSetting: <K extends keyof AppSettings>(
-    key: K,
-    value: AppSettings[K]
-  ) => Promise<void>;
-  onUpdateShortcut: (
-    key: ShortcutSettingKey,
-    accelerator: string
-  ) => Promise<{ ok: boolean; applied?: string; error?: string }>;
-  activeReminders: CalendarEvent[];
+  widgetId: WidgetId;
   hasNotificationMood: boolean;
-  onCompleteReminder: (reminder: CalendarEvent) => void;
-  onDismissReminder: (id: string) => void;
 }
 
-const MODULE_ICONS: Record<ModuleId, LucideIcon> = {
-  home: Home,
-  clipboard: ClipboardList,
-  notes: StickyNote,
-  tools: Wrench,
-  settings: Settings,
+const WIDGET_ICONS: Record<WidgetId, LucideIcon> = {
+  mascot: Sparkles,
+  media: Music2,
+  system: Activity,
 };
 
 /**
- * Tear-off / bağımsız yüzen pencere (`transparent: true`, `decorations: false`, `alwaysOnTop`) kabuğu.
- * İnce cam tutma çubuğu (drag region), Her Zaman Üstte (toggle) ve Çekmeceye Geri Al / Kapat kontrollerini içerir.
+ * Bireysel widget kartlarından (`widget-media`, `widget-system`, `widget-mascot`)
+ * oluşturulan kompakt, şeffaf (`transparent: true`, `decorations: false`, `alwaysOnTop: true`)
+ * mini yüzen pencere kabuğu.
  */
 export const FloatingWidgetHost: React.FC<FloatingWidgetHostProps> = ({
-  moduleId,
-  settings,
-  onUpdateSetting,
-  onUpdateShortcut,
-  activeReminders,
+  widgetId,
   hasNotificationMood,
-  onCompleteReminder,
-  onDismissReminder,
 }) => {
   const { t } = useTranslation();
   const [alwaysOnTop, setAlwaysOnTop] = useState(true);
 
   useEffect(() => {
-    void getFloatingWindowState(moduleId)
+    void getFloatingWindowState(widgetId)
       .then((rec) => {
         if (rec) {
           setAlwaysOnTop(rec.alwaysOnTop);
         }
       })
       .catch(() => {});
-  }, [moduleId]);
+  }, [widgetId]);
 
   const handleToggleAlwaysOnTop = async () => {
     const next = !alwaysOnTop;
     try {
       await getCurrentWindow().setAlwaysOnTop(next);
       setAlwaysOnTop(next);
-      await setFloatingWindowAlwaysOnTop(moduleId, next);
+      await setFloatingWindowAlwaysOnTop(widgetId, next);
     } catch (err) {
       console.warn("AlwaysOnTop güncellenemedi:", err);
     }
@@ -94,78 +67,50 @@ export const FloatingWidgetHost: React.FC<FloatingWidgetHostProps> = ({
 
   const handleDockToDrawer = async () => {
     try {
-      await setFloatingWindowOpen(moduleId, false);
-      await tauriApi.dockFloatingWindow(moduleId);
+      await setFloatingWindowOpen(widgetId, false);
+      await tauriApi.dockFloatingWindow(widgetId);
     } catch (err) {
-      console.warn("Çekmeceye geri alma hatası:", err);
+      console.warn("Adaya geri döndürme hatası:", err);
     }
   };
 
   const handleCloseWidget = async () => {
     try {
-      await setFloatingWindowOpen(moduleId, false);
+      await setFloatingWindowOpen(widgetId, false);
       await getCurrentWindow().close();
     } catch (err) {
-      console.warn("Yüzen pencere kapatılamadı:", err);
+      console.warn("Mini widget kapatılamadı:", err);
     }
   };
 
-  const Icon = MODULE_ICONS[moduleId] ?? Home;
-
-  const renderModule = () => {
-    switch (moduleId) {
-      case "clipboard":
-        return <ClipboardModule retentionMode={settings.clipboardRetention} />;
-      case "notes":
-        return <NotesCalendarModule />;
-      case "tools":
-        return <ToolsModule />;
-      case "settings":
-        return (
-          <SettingsModule
-            settings={settings}
-            onUpdateSetting={onUpdateSetting}
-            onUpdateShortcut={onUpdateShortcut}
-          />
-        );
-      default:
-        return (
-          <HomeModule
-            mascotVisible={settings.mascotVisible}
-            hasActiveNotification={hasNotificationMood}
-            isFloatingWidget
-          />
-        );
-    }
-  };
+  const Icon = WIDGET_ICONS[widgetId] ?? Activity;
 
   return (
-    <div className="h-full w-full p-2">
+    <div className="h-full w-full p-1.5">
       <div className="glass-panel h-full w-full flex flex-col overflow-hidden">
-        {/* İnce Cam Tutma Çubuğu (Drag Region) */}
+        {/* İnce Cam Sürükleme Çubuğu (data-tauri-drag-region) */}
         <header
           data-tauri-drag-region
           onMouseDown={(e) => {
-            // Buton dışındaki başlıktan tutulduğunda pürüzsüz sürükleme başlat
             if ((e.target as HTMLElement).closest("button")) return;
             if (e.button === 0) {
               void getCurrentWindow().startDragging();
             }
           }}
-          className="px-3 py-2 border-b border-glass-border flex items-center justify-between gap-2 cursor-move select-none"
+          className="px-2.5 py-1.5 border-b border-glass-border flex items-center justify-between gap-2 cursor-move select-none"
         >
           <div className="flex items-center gap-1.5 min-w-0 pointer-events-none">
-            <Icon size={13} className="text-accent shrink-0" />
-            <span className="font-display text-xs font-semibold truncate">
-              {t(`nav.${moduleId}`)}
+            <Icon size={12} className="text-accent shrink-0" />
+            <span className="font-display text-[11px] font-semibold truncate">
+              {t(`widgets.${widgetId}`)}
             </span>
             <GripHorizontal
-              size={12}
-              className="text-text-muted/60 shrink-0 ml-0.5"
+              size={11}
+              className="text-text-muted/55 shrink-0 ml-0.5"
             />
           </div>
 
-          <div className="flex items-center gap-1 shrink-0">
+          <div className="flex items-center gap-0.5 shrink-0">
             <button
               type="button"
               onClick={() => void handleToggleAlwaysOnTop()}
@@ -176,7 +121,7 @@ export const FloatingWidgetHost: React.FC<FloatingWidgetHostProps> = ({
                   : "text-text-muted hover:text-text-main hover:bg-[var(--color-hover-surface)]"
               }`}
             >
-              {alwaysOnTop ? <Pin size={12} /> : <PinOff size={12} />}
+              {alwaysOnTop ? <Pin size={11} /> : <PinOff size={11} />}
             </button>
 
             <button
@@ -185,7 +130,7 @@ export const FloatingWidgetHost: React.FC<FloatingWidgetHostProps> = ({
               title={t("floating.dockToDrawer")}
               className="p-1 rounded-lg text-text-muted hover:text-text-main hover:bg-[var(--color-hover-surface)] transition-colors"
             >
-              <CornerDownLeft size={12} />
+              <CornerDownLeft size={11} />
             </button>
 
             <button
@@ -194,18 +139,17 @@ export const FloatingWidgetHost: React.FC<FloatingWidgetHostProps> = ({
               title={t("floating.close")}
               className="p-1 rounded-lg text-text-muted hover:text-error hover:bg-error/10 transition-colors"
             >
-              <X size={13} />
+              <X size={12} />
             </button>
           </div>
         </header>
 
-        <div className="flex-1 overflow-y-auto p-3">
-          <ReminderBanner
-            reminders={activeReminders}
-            onComplete={onCompleteReminder}
-            onDismiss={onDismissReminder}
+        <div className="flex-1 overflow-y-auto p-2.5 flex flex-col justify-center">
+          <HomeModule
+            standaloneWidget={widgetId}
+            hasActiveNotification={hasNotificationMood}
+            isFloatingWidget
           />
-          {renderModule()}
         </div>
       </div>
     </div>

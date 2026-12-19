@@ -49,6 +49,26 @@
         "shadow": false,
         "visible": false,
         "focus": true
+      },
+      {
+        "label": "notification-toast",
+        "title": "Kopis Bildirim",
+        "url": "index.html?window=notification",
+        "width": 360,
+        "height": 148,
+        "resizable": false,
+        "maximizable": false,
+        "minimizable": false,
+        "closable": false,
+        "decorations": false,
+        "transparent": true,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "shadow": false,
+        "visible": false,
+        "focus": false,
+        "focusable": false,
+        "acceptFirstMouse": true
       }
     ],
     "trayIcon": {

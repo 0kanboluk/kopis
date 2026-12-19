@@ -74,6 +74,8 @@ pub fn run() {
             commands::window::cancel_scheduled_hide,
             commands::window::create_floating_window,
             commands::window::dock_floating_window,
+            commands::window::show_notification_window,
+            commands::window::hide_notification_window,
             commands::window::set_edge_position,
             commands::window::sync_runtime_settings,
             commands::window::get_runtime_settings,

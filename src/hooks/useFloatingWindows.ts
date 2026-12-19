@@ -7,17 +7,14 @@ import {
   upsertFloatingWindowGeometry,
 } from "@/services/db";
 import { tauriApi, type FloatingGeometryPayload } from "@/services/tauri";
-import type { ModuleId } from "@/types";
+import type { WidgetId } from "@/types";
 
 const EVENT_FLOATING_GEOMETRY = "kopis://floating-geometry-changed";
 const EVENT_FLOATING_CLOSED = "kopis://floating-closed";
 
 /**
- * Yüzen (tear-off) pencerelerin yaşam döngüsünü yönetir:
- * - Uygulama açılışında daha önce açık bırakılan (`is_open = 1`) widget pencerelerini
- *   kaydedilmiş konum ve boyutlarıyla yeniden açar.
- * - Taşıma / yeniden boyutlandırma olaylarını debounce ederek SQLite `floating_windows`
- *   tablosuna yazar.
+ * Bireysel widget kartlarından (`media`, `system`, `mascot`) koparılan mini yüzen
+ * pencerelerin yaşam döngüsünü ve SQLite konum/boyut kalıcılığını yönetir.
  */
 export function useFloatingWindows(isPrimaryWindow: boolean) {
   const timersRef = useRef<Record<string, number>>({});
@@ -25,7 +22,7 @@ export function useFloatingWindows(isPrimaryWindow: boolean) {
   useEffect(() => {
     if (!isPrimaryWindow) return;
 
-    // 1. Açılışta açık kalmış yüzen pencereleri geri yükle
+    // 1. Açılışta daha önce açık bırakılan mini widget kartlarını geri yükle
     void listOpenFloatingWindows()
       .then(async (openList) => {
         for (const rec of openList) {
@@ -39,7 +36,7 @@ export function useFloatingWindows(isPrimaryWindow: boolean) {
               alwaysOnTop: rec.alwaysOnTop,
             });
           } catch (err) {
-            console.warn(`Yüzen pencere geri yüklenemedi (${rec.moduleId}):`, err);
+            console.warn(`Mini widget geri yüklenemedi (${rec.moduleId}):`, err);
           }
         }
       })
@@ -66,15 +63,15 @@ export function useFloatingWindows(isPrimaryWindow: boolean) {
       }
     );
 
-    // 3. Kullanıcı pencereyi kapattığında is_open = 0 yap
-    const unlistenClosed = listen<ModuleId>(EVENT_FLOATING_CLOSED, (event) => {
-      const modId = event.payload;
-      const pending = timersRef.current[modId];
+    // 3. Kullanıcı mini pencereyi kapattığında is_open = 0 yap
+    const unlistenClosed = listen<WidgetId>(EVENT_FLOATING_CLOSED, (event) => {
+      const widgetId = event.payload;
+      const pending = timersRef.current[widgetId];
       if (pending) {
         window.clearTimeout(pending);
-        delete timersRef.current[modId];
+        delete timersRef.current[widgetId];
       }
-      void setFloatingWindowOpen(modId, false);
+      void setFloatingWindowOpen(widgetId, false);
     });
 
     return () => {
@@ -87,26 +84,26 @@ export function useFloatingWindows(isPrimaryWindow: boolean) {
   }, [isPrimaryWindow]);
 
   /**
-   * Bir sekmeyi çekmeceden koparıp bağımsız yüzen pencere olarak açar.
-   * `dropScreenPos` verilmişse ve daha önce kaydedilmiş bir konum yoksa bırakılan noktada açar.
+   * Yalnızca seçilen bireysel widget kartını (`media`, `system`, `mascot`)
+   * bağımsız bir mini yüzen pencere olarak açar (ana çekmece yerinde kalır).
    */
-  const tearOffModule = useCallback(
+  const tearOffWidget = useCallback(
     async (
-      moduleId: ModuleId,
+      widgetId: WidgetId,
       dropScreenPos?: { x: number; y: number }
     ): Promise<void> => {
-      const saved = await getFloatingWindowState(moduleId);
+      const saved = await getFloatingWindowState(widgetId);
       const dpr = window.devicePixelRatio || 1;
 
-      const posX =
-        saved?.posX ??
-        (dropScreenPos ? Math.round(dropScreenPos.x * dpr) : null);
-      const posY =
-        saved?.posY ??
-        (dropScreenPos ? Math.round(dropScreenPos.y * dpr) : null);
+      const posX = dropScreenPos
+        ? Math.round(dropScreenPos.x * dpr)
+        : saved?.posX ?? null;
+      const posY = dropScreenPos
+        ? Math.round(dropScreenPos.y * dpr)
+        : saved?.posY ?? null;
 
       const applied = await tauriApi.createFloatingWindow({
-        moduleId,
+        moduleId: widgetId,
         posX,
         posY,
         width: saved?.width ?? null,
@@ -115,7 +112,7 @@ export function useFloatingWindows(isPrimaryWindow: boolean) {
       });
 
       await upsertFloatingWindowGeometry({
-        moduleId,
+        moduleId: widgetId,
         posX: applied.posX,
         posY: applied.posY,
         width: applied.width,
@@ -127,5 +124,5 @@ export function useFloatingWindows(isPrimaryWindow: boolean) {
     []
   );
 
-  return { tearOffModule };
+  return { tearOffWidget };
 }

@@ -2,7 +2,7 @@
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
   "description": "Kopis default capabilities for edge trigger, drawer, and tear-off floating windows",
-  "windows": ["edge-trigger", "drawer", "widget-*"],
+  "windows": ["edge-trigger", "drawer", "notification-toast", "widget-*"],
   "permissions": [
     "core:default",
     "core:window:allow-create",
