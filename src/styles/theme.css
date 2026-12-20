@@ -62,5 +62,9 @@
   --font-display: "Space Grotesk", sans-serif;
   --font-body: "Geist", "Inter", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
-  --ease-island: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Bubbly / Fluffy (Spring Overshoot) animasyon eğrileri */
+  --ease-bubbly: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-bubbly-exit: cubic-bezier(0.36, 0, 0.66, -0.3);
+  --ease-island: var(--ease-bubbly);
 }

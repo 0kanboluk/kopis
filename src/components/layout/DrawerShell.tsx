@@ -61,10 +61,10 @@ function normalizeModuleId(raw: string): ModuleId {
 
 /**
  * Yüzen Ada (Floating Island) Ana Çekmece Kabuğu:
- * - Üstte ortalanmış tek satır çizgisel ikon çubuğu (`gap-4`, `py-3`).
- * - Aktif sekmede arka plan kutusu yoktur; yalnızca parlak ikon ve altında 4px nokta vardır.
- * - Hover (`onMouseEnter`, ~70ms debounce) ile tıklamadan pürüzsüz sekme geçişi yapar.
- * - Herhangi bir sekme ikonu >= 32px dışarı sürüklendiğinde butonsuz yüzen pencereye ayrılır.
+ * - Bubbly / Spring Overshoot (`--ease-bubbly` / `--ease-bubbly-exit`) açılma ve kapanma.
+ * - Üst çubukta renksiz, noktasız, kutusuz çizgisel ikonlar: aktif veya hover olan ikon
+ *   `%30` büyür (`scale-[1.3]`, `opacity-100`), pasif ikonlar `opacity-65` kalır.
+ * - Herhangi bir sekme ikonu >= 32px dışarı sürüklendiğinde bağımsız yüzen pencereye ayrılır.
  */
 export const DrawerShell: React.FC<DrawerShellProps> = ({
   activeModule,
@@ -76,6 +76,7 @@ export const DrawerShell: React.FC<DrawerShellProps> = ({
 }) => {
   const { t } = useTranslation();
   const [visible, setVisible] = useState(true);
+  const [hoveredTab, setHoveredTab] = useState<ModuleId | null>(null);
   const [draggingTab, setDraggingTab] = useState<ModuleId | null>(null);
 
   const hoverTimerRef = useRef<number | null>(null);
@@ -125,6 +126,7 @@ export const DrawerShell: React.FC<DrawerShellProps> = ({
   };
 
   const handleIconHoverEnter = (id: ModuleId) => {
+    setHoveredTab(id);
     if (dragRef.current) return;
     clearHoverTimer();
     if (id === activeModule) return;
@@ -134,6 +136,11 @@ export const DrawerShell: React.FC<DrawerShellProps> = ({
         onSelectModule(id);
       }
     }, HOVER_SWITCH_DEBOUNCE_MS);
+  };
+
+  const handleIconHoverLeave = (id: ModuleId) => {
+    setHoveredTab((curr) => (curr === id ? null : curr));
+    clearHoverTimer();
   };
 
   const handlePointerDown = (
@@ -200,7 +207,7 @@ export const DrawerShell: React.FC<DrawerShellProps> = ({
     }
   };
 
-  // Kenara göre dış gölge boşluğu ve 0 / 28px köşe yuvarlaklığı
+  // Kenara göre dış gölge boşluğu, yaylanma ekseni ve 0 / 28px köşe yuvarlaklığı
   const outerPadClass =
     edgePosition === "top"
       ? "pt-0 px-4 pb-5"
@@ -210,17 +217,17 @@ export const DrawerShell: React.FC<DrawerShellProps> = ({
 
   const cornerRadiusClass =
     edgePosition === "top"
-      ? "rounded-t-none rounded-b-[28px]"
+      ? "rounded-t-none rounded-b-[28px] origin-top"
       : edgePosition === "right"
-      ? "rounded-r-none rounded-l-[28px]"
-      : "rounded-l-none rounded-r-[28px]";
+      ? "rounded-r-none rounded-l-[28px] origin-right"
+      : "rounded-l-none rounded-r-[28px] origin-left";
 
   const hiddenTransform =
     edgePosition === "right"
-      ? "translate-x-5 opacity-0"
+      ? "translate-x-6 scale-95 opacity-0"
       : edgePosition === "left"
-      ? "-translate-x-5 opacity-0"
-      : "-translate-y-5 opacity-0";
+      ? "-translate-x-6 scale-95 opacity-0"
+      : "-translate-y-6 scale-95 opacity-0";
 
   return (
     <div
@@ -229,6 +236,7 @@ export const DrawerShell: React.FC<DrawerShellProps> = ({
         void tauriApi.cancelScheduledHide();
       }}
       onMouseLeave={() => {
+        setHoveredTab(null);
         clearHoverTimer();
         if (!dragRef.current) {
           void tauriApi.scheduleHideDrawer(260);
@@ -237,21 +245,26 @@ export const DrawerShell: React.FC<DrawerShellProps> = ({
     >
       <div
         className={`glass-panel ${cornerRadiusClass} h-full w-full flex flex-col overflow-hidden ${
-          visible ? "translate-x-0 translate-y-0 opacity-100" : hiddenTransform
+          visible
+            ? "drawer-motion-enter translate-x-0 translate-y-0 scale-100 opacity-100"
+            : `drawer-motion-exit ${hiddenTransform}`
         }`}
       >
-        {/* Üst Tek Satır Ortalanmış Çizgisel İkon Çubuğu + Sağda Zarif Kapatma (X) */}
-        <header className="relative px-4 py-3 flex items-center justify-center shrink-0">
-          <nav className="flex items-center justify-center gap-4">
+        {/* Üst İkon Çubuğu: Noktasız, Renksiz, %30 Büyüyen İkonlar (`overflow-visible`, `gap-6`) */}
+        <header className="relative px-5 py-3.5 flex items-center justify-center shrink-0 overflow-visible z-10">
+          <nav className="flex items-center justify-center gap-6 overflow-visible">
             {visibleTabs.map(({ id, icon: Icon }) => {
               const isActive = activeModule === id;
+              const isHovered = hoveredTab === id;
               const isTearing = draggingTab === id;
+              const isExpanded = isActive || isHovered || isTearing;
+
               return (
                 <button
                   key={id}
                   type="button"
                   onMouseEnter={() => handleIconHoverEnter(id)}
-                  onMouseLeave={clearHoverTimer}
+                  onMouseLeave={() => handleIconHoverLeave(id)}
                   onPointerDown={(e) => handlePointerDown(id, e)}
                   onPointerMove={handlePointerMove}
                   onPointerUp={handlePointerUp}
@@ -260,27 +273,15 @@ export const DrawerShell: React.FC<DrawerShellProps> = ({
                     setDraggingTab(null);
                   }}
                   title={`${t(`nav.${id}`)} — ${t("nav.dragToFloatHint")}`}
-                  className={`relative flex flex-col items-center justify-center py-1 px-1 touch-none select-none island-transition active:scale-95 ${
+                  className={`tab-icon-btn relative flex items-center justify-center p-1.5 text-text-main touch-none select-none overflow-visible ${
                     isTearing
-                      ? "text-accent scale-125"
-                      : isActive
-                      ? "text-text-main opacity-100"
-                      : "text-text-muted/60 hover:text-text-main/85"
+                      ? "scale-[1.35] opacity-100"
+                      : isExpanded
+                      ? "scale-[1.3] opacity-100 active:scale-110"
+                      : "scale-100 opacity-65 active:scale-90"
                   }`}
                 >
-                  <Icon
-                    size={18}
-                    strokeWidth={isActive ? 2.1 : 1.7}
-                    className="island-transition"
-                  />
-                  {/* Aktif sekme altında 4px nokta göstergesi (kutu / arka plan yok) */}
-                  <span
-                    className={`mt-1.5 h-1 w-1 rounded-full island-transition ${
-                      isActive
-                        ? "bg-accent opacity-100 scale-100"
-                        : "bg-transparent opacity-0 scale-50"
-                    }`}
-                  />
+                  <Icon size={18} strokeWidth={isExpanded ? 2.05 : 1.75} />
                 </button>
               );
             })}
@@ -289,7 +290,7 @@ export const DrawerShell: React.FC<DrawerShellProps> = ({
           <button
             type="button"
             onClick={() => void tauriApi.hideDrawer()}
-            className="absolute right-3.5 top-1/2 -translate-y-1/2 p-1.5 rounded-full text-text-muted/60 hover:text-text-main hover:bg-[var(--color-hover-surface)] island-transition active:scale-95"
+            className="absolute right-3.5 top-1/2 -translate-y-1/2 p-1.5 rounded-full text-text-main opacity-60 hover:opacity-100 hover:bg-[var(--color-hover-surface)] active:scale-90 transition-transform duration-150 ease-[cubic-bezier(0.34,1.56,0.64,1)]"
             aria-label="Kapat"
           >
             <X size={14} strokeWidth={1.8} />
@@ -297,12 +298,12 @@ export const DrawerShell: React.FC<DrawerShellProps> = ({
         </header>
 
         {draggingTab && (
-          <div className="mx-5 mb-1 py-1 px-3 rounded-full text-[11px] font-medium bg-white/10 dark:bg-white/10 text-text-main text-center animate-pulse">
+          <div className="mx-5 mb-1 py-1 px-3 rounded-full text-[11px] font-medium bg-[var(--color-hover-surface)] text-text-main text-center bubbly-pop-enter">
             {t(`nav.${draggingTab}`)} • {t("nav.releasingToFloat")}
           </div>
         )}
 
-        {/* Aktif Sekme İçerik Alanı (yumuşak cubic-bezier geçişli, bol boşluklu) */}
+        {/* Aktif Sekme İçerik Sahnesi (bubbly yaylanarak belirir) */}
         <main
           key={activeModule}
           className="tab-stage flex-1 overflow-y-auto px-5 pb-5 pt-1"

@@ -59,8 +59,7 @@ const WIDGET_ICONS: Record<WidgetId, LucideIcon> = {
 
 /**
  * Üst sekme ikonundan sürüklenip ayrılan bağımsız yüzen pencere kabuğu (`widget-*`).
- * Üstte yalnızca ince bir sürükleme çubuğu (`data-tauri-drag-region`) ile
- * "Her Zaman Üstte" ve "Kapat" aksiyonlarını barındırır.
+ * Açılışta ve kapanışta bubbly/spring (`scale` + `opacity`) geçişine sahiptir.
  */
 export const FloatingWidgetHost: React.FC<FloatingWidgetHostProps> = ({
   widgetId,
@@ -71,6 +70,7 @@ export const FloatingWidgetHost: React.FC<FloatingWidgetHostProps> = ({
 }) => {
   const { t } = useTranslation();
   const [alwaysOnTop, setAlwaysOnTop] = useState(true);
+  const [isClosing, setIsClosing] = useState(false);
 
   useEffect(() => {
     void getFloatingWindowState(widgetId)
@@ -94,10 +94,14 @@ export const FloatingWidgetHost: React.FC<FloatingWidgetHostProps> = ({
   };
 
   const handleCloseWidget = async () => {
+    if (isClosing) return;
+    setIsClosing(true);
     try {
       await setFloatingWindowOpen(widgetId, false);
+      await new Promise((resolve) => window.setTimeout(resolve, 185));
       await tauriApi.closeFloatingWindow(widgetId);
     } catch (err) {
+      setIsClosing(false);
       console.warn("Yüzen pencere kapatılamadı:", err);
     }
   };
@@ -133,7 +137,11 @@ export const FloatingWidgetHost: React.FC<FloatingWidgetHostProps> = ({
 
   return (
     <div className="h-full w-full p-2.5">
-      <div className="glass-panel rounded-[26px] h-full w-full flex flex-col overflow-hidden">
+      <div
+        className={`glass-panel rounded-[26px] h-full w-full flex flex-col overflow-hidden ${
+          isClosing ? "bubbly-pop-exit" : "bubbly-pop-enter"
+        }`}
+      >
         {/* İnce Sürükleme Çubuğu (data-tauri-drag-region): Her Zaman Üstte + Kapat */}
         <header
           data-tauri-drag-region
@@ -157,9 +165,9 @@ export const FloatingWidgetHost: React.FC<FloatingWidgetHostProps> = ({
               type="button"
               onClick={() => void handleToggleAlwaysOnTop()}
               title={t("floating.alwaysOnTop")}
-              className={`p-1.5 rounded-full island-transition active:scale-95 ${
+              className={`p-1.5 rounded-full active:scale-90 transition-transform duration-150 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${
                 alwaysOnTop
-                  ? "text-accent bg-[var(--color-hover-surface)]"
+                  ? "text-text-main opacity-100 bg-[var(--color-hover-surface)]"
                   : "text-text-muted/65 hover:text-text-main hover:bg-[var(--color-hover-surface)]"
               }`}
             >
@@ -170,7 +178,7 @@ export const FloatingWidgetHost: React.FC<FloatingWidgetHostProps> = ({
               type="button"
               onClick={() => void handleCloseWidget()}
               title={t("floating.close")}
-              className="p-1.5 rounded-full text-text-muted/65 hover:text-error hover:bg-error/10 island-transition active:scale-95"
+              className="p-1.5 rounded-full text-text-muted/65 hover:text-error hover:bg-error/10 active:scale-90 transition-transform duration-150 ease-[cubic-bezier(0.34,1.56,0.64,1)]"
             >
               <X size={13} />
             </button>

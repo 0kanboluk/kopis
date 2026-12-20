@@ -24,6 +24,17 @@
   h4 {
     font-family: var(--font-display);
   }
+
+  /* Tüm butonlarda hafif sıkışma-yaylanma (bubbly press) dokunma hissi */
+  button {
+    transition-property: transform, opacity, background-color, color;
+    transition-duration: 150ms;
+    transition-timing-function: var(--ease-bubbly);
+  }
+
+  button:not(:disabled):active {
+    transform: scale(0.9);
+  }
 }
 
 @layer components {
@@ -33,8 +44,16 @@
     box-shadow: var(--shadow-glass);
     backdrop-filter: blur(28px) saturate(160%);
     -webkit-backdrop-filter: blur(28px) saturate(160%);
-    transition: transform 220ms var(--ease-island),
-      opacity 220ms var(--ease-island);
+  }
+
+  .drawer-motion-enter {
+    transition: transform 320ms var(--ease-bubbly),
+      opacity 260ms ease-out;
+  }
+
+  .drawer-motion-exit {
+    transition: transform 200ms var(--ease-bubbly-exit),
+      opacity 190ms ease-in;
   }
 
   /* Çerçevesiz (kutu içinde kutu olmayan) yumuşak yarı saydam iç yüzey */
@@ -42,8 +61,8 @@
     background: var(--color-card-surface);
     border: none;
     @apply rounded-2xl;
-    transition: background-color 220ms var(--ease-island),
-      transform 220ms var(--ease-island);
+    transition: background-color 240ms var(--ease-bubbly),
+      transform 240ms var(--ease-bubbly);
   }
 
   .metric-value {
@@ -52,11 +71,27 @@
   }
 
   .island-transition {
-    transition: all 220ms var(--ease-island);
+    transition: all 260ms var(--ease-bubbly);
   }
 
+  /* Üst sekme ikonu (%30 büyüme ve yumuşak yaylanma) */
+  .tab-icon-btn {
+    transition: transform 260ms var(--ease-bubbly),
+      opacity 220ms ease-out;
+  }
+
+  /* Sekme içerik sahnesi açılış animasyonu */
   .tab-stage {
-    animation: kopisTabEnter 220ms var(--ease-island);
+    animation: kopisTabEnter 310ms var(--ease-bubbly) both;
+  }
+
+  /* Yüzen pencere ve bildirim toast'ı bubbly açılma / kapanma */
+  .bubbly-pop-enter {
+    animation: kopisBubblyEnter 320ms var(--ease-bubbly) both;
+  }
+
+  .bubbly-pop-exit {
+    animation: kopisBubblyExit 195ms var(--ease-bubbly-exit) both;
   }
 
   .offline-disabled {
@@ -71,11 +106,33 @@
 @keyframes kopisTabEnter {
   from {
     opacity: 0;
-    transform: translateY(4px) scale(0.992);
+    transform: translateY(6px) scale(0.97);
   }
   to {
     opacity: 1;
     transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes kopisBubblyEnter {
+  from {
+    opacity: 0;
+    transform: scale(0.92) translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes kopisBubblyExit {
+  from {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.92) translateY(4px);
   }
 }
 
